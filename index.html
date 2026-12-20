@@ -72,6 +72,7 @@ button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
 </main>
 <script>
 const LEVELS={Easy:36,Medium:46,Hard:52,Expert:56}; // cells removed
+const MAX=3; // max mistakes before game over
 let level='Easy',sol,puz,cur,notes,given,sel=-1,noteMode=false,mistakes=0,secs=0,timer,done=false;
 const $=id=>document.getElementById(id);
 const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
@@ -93,7 +94,7 @@ function newGame(){
   timer=setInterval(()=>{if(!done){secs++;$('time').textContent=Math.floor(secs/60)+':'+String(secs%60).padStart(2,'0')}},1000);
   $('time').textContent='0:00';render()}
 function render(){
-  $('lvl').textContent=level;$('mist').textContent='Mistakes '+mistakes;
+  $('lvl').textContent=level;$('mist').textContent='Mistakes '+mistakes+'/'+MAX;
   const b=$('board');b.innerHTML='';
   const sv=sel>=0?cur[sel]:0;
   cur.forEach((v,i)=>{
@@ -115,7 +116,8 @@ function place(n){
   if(sel<0||given[sel]||done)return;
   if(noteMode){if(cur[sel])return;const s=notes[sel];s.has(n)?s.delete(n):s.add(n);render();return}
   cur[sel]=n;notes[sel].clear();
-  if(n!==sol[sel])mistakes++;
+  if(n!==sol[sel]){mistakes++;
+    if(mistakes>=MAX){done=true;$('msg').textContent='Game over: '+MAX+' mistakes. Press New game to try again.'}}
   else{const r=sel/9|0,c=sel%9,br=r-r%3,bc=c-c%3;
     for(let k=0;k<9;k++){notes[r*9+k].delete(n);notes[k*9+c].delete(n);notes[(br+(k/3|0))*9+bc+k%3].delete(n)}}
   render();

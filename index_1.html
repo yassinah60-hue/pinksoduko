@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Pink Sudoku</title>
+<meta name="claude:search" content="A pink Sudoku puzzle game. Pick Easy, Medium, Hard or Expert and every new game generates a fresh random board with a single solution. Includes a number pad, notes, hints, mistake checking and a timer. Looks soft and pink, works on phones and desktops.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bagel+Fat+One&family=Nunito:wght@600;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
+  --bg:#ffe4ee;--panel:#fff7fa;--ink:#6b1d43;--soft:#b05a82;--line:#f3b6cd;--thick:#d6568f;
+  --accent:#e9498a;--accent-ink:#fff;--sel:#ffc2da;--same:#ffd9e8;--given:#6b1d43;--mine:#d6247a;--bad:#c4122f;--badbg:#ffd0d6;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#2b0f1e;--panel:#3a1528;--ink:#ffd9e8;--soft:#e79ab9;--line:#6a2b4b;--thick:#ff7db3;
+  --accent:#ff6fa8;--accent-ink:#3a0f24;--sel:#7a2a53;--same:#552039;--given:#ffd9e8;--mine:#ff8fc0;--bad:#ff7a8e;--badbg:#6b1c2c;color-scheme:dark;}}
+:root[data-theme="dark"]{
+  --bg:#2b0f1e;--panel:#3a1528;--ink:#ffd9e8;--soft:#e79ab9;--line:#6a2b4b;--thick:#ff7db3;
+  --accent:#ff6fa8;--accent-ink:#3a0f24;--sel:#7a2a53;--same:#552039;--given:#ffd9e8;--mine:#ff8fc0;--bad:#ff7a8e;--badbg:#6b1c2c;color-scheme:dark;}
+*,*::before,*::after{box-sizing:inherit}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font-family:Nunito,system-ui,sans-serif;font-weight:600;min-height:100vh;display:flex;justify-content:center;padding:16px}
+main{width:100%;max-width:460px}
+h1{font-family:"Bagel Fat One",Nunito,sans-serif;font-weight:400;font-size:2.4rem;margin:4px 0 10px;text-align:center;color:var(--accent)}
+.levels{display:flex;gap:6px;margin-bottom:10px}
+.levels button{flex:1;padding:9px 0;border-radius:999px;border:2px solid var(--line);background:var(--panel);color:var(--ink);font:inherit;font-weight:800;cursor:pointer}
+.levels button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.bar{display:flex;justify-content:space-between;align-items:center;margin:6px 4px 8px;color:var(--soft);font-weight:800}
+#board{display:grid;grid-template-columns:repeat(9,1fr);border:3px solid var(--thick);border-radius:12px;overflow:hidden;background:var(--panel);aspect-ratio:1}
+.c{position:relative;display:flex;align-items:center;justify-content:center;border:0;border-right:1px solid var(--line);border-bottom:1px solid var(--line);background:transparent;color:var(--mine);font:800 clamp(1.1rem,5.5vw,1.7rem) Nunito,sans-serif;padding:0;cursor:pointer;min-width:0}
+.c:nth-child(9n+3),.c:nth-child(9n+6){border-right:2px solid var(--thick)}
+.c:nth-child(9n){border-right:0}
+.c:nth-child(n+19):nth-child(-n+27),.c:nth-child(n+46):nth-child(-n+54){border-bottom:2px solid var(--thick)}
+.c:nth-child(n+73){border-bottom:0}
+.c.g{color:var(--given)}
+.c.same{background:var(--same)}
+.c.sel{background:var(--sel)}
+.c.bad{background:var(--badbg);color:var(--bad)}
+.c:focus-visible{outline:3px solid var(--accent);outline-offset:-3px}
+.notes{display:grid;grid-template-columns:repeat(3,1fr);width:100%;height:100%;font-size:clamp(.5rem,2.3vw,.75rem);color:var(--soft);line-height:1}
+.notes span{display:flex;align-items:center;justify-content:center}
+.pad{display:grid;grid-template-columns:repeat(9,1fr);gap:5px;margin-top:12px}
+.pad button{aspect-ratio:3/4;border-radius:10px;border:2px solid var(--line);background:var(--panel);color:var(--ink);font:800 1.3rem Nunito,sans-serif;cursor:pointer;padding:0}
+.pad button:disabled{opacity:.3;cursor:default}
+.tools{display:flex;gap:6px;margin-top:10px}
+.tools button{flex:1;padding:10px 4px;border-radius:12px;border:2px solid var(--line);background:var(--panel);color:var(--ink);font:inherit;font-weight:800;cursor:pointer}
+.tools button[aria-pressed="true"]{background:var(--sel);border-color:var(--thick)}
+.tools .new{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+#msg{min-height:1.5em;text-align:center;margin-top:10px;font-weight:800;color:var(--accent)}
+</style>
+</head>
+<body>
+<main>
+  <h1>Pink Sudoku</h1>
+  <div class="levels" id="levels"></div>
+  <div class="bar"><span id="lvl"></span><span id="mist"></span><span id="time">0:00</span></div>
+  <div id="board" role="grid" aria-label="Sudoku board"></div>
+  <div class="pad" id="pad"></div>
+  <div class="tools">
+    <button id="notes" aria-pressed="false">Notes</button>
+    <button id="erase">Erase</button>
+    <button id="hint">Hint</button>
+    <button id="restart" class="new">New game</button>
+  </div>
+  <div id="msg" role="status"></div>
+</main>
+<script>
+const LEVELS={Easy:36,Medium:46,Hard:52,Expert:56}; // cells removed
+let level='Easy',sol,puz,cur,notes,given,sel=-1,noteMode=false,mistakes=0,secs=0,timer,done=false;
+const $=id=>document.getElementById(id);
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const ok=(g,i,v)=>{const r=i/9|0,c=i%9,br=r-r%3,bc=c-c%3;
+  for(let k=0;k<9;k++){if(g[r*9+k]===v||g[k*9+c]===v||g[(br+(k/3|0))*9+bc+k%3]===v)return false}return true};
+function fill(g){const i=g.indexOf(0);if(i<0)return true;
+  for(const v of shuffle([1,2,3,4,5,6,7,8,9])){if(ok(g,i,v)){g[i]=v;if(fill(g))return true;g[i]=0}}return false}
+function count(g,lim){const i=g.indexOf(0);if(i<0)return 1;let n=0;
+  for(let v=1;v<=9&&n<lim;v++){if(ok(g,i,v)){g[i]=v;n+=count(g,lim-n);g[i]=0}}return n}
+function generate(){
+  const s=Array(81).fill(0);fill(s);const p=s.slice();let removed=0;
+  for(const i of shuffle([...Array(81).keys()])){if(removed>=LEVELS[level])break;
+    const v=p[i];p[i]=0;if(count(p.slice(),2)!==1)p[i]=v;else removed++}
+  return[s,p]}
+function newGame(){
+  [sol,puz]=generate();cur=puz.slice();given=puz.map(v=>v!==0);
+  notes=Array.from({length:81},()=>new Set());sel=-1;mistakes=0;secs=0;done=false;
+  $('msg').textContent='';clearInterval(timer);
+  timer=setInterval(()=>{if(!done){secs++;$('time').textContent=Math.floor(secs/60)+':'+String(secs%60).padStart(2,'0')}},1000);
+  $('time').textContent='0:00';render()}
+function render(){
+  $('lvl').textContent=level;$('mist').textContent='Mistakes '+mistakes;
+  const b=$('board');b.innerHTML='';
+  const sv=sel>=0?cur[sel]:0;
+  cur.forEach((v,i)=>{
+    const d=document.createElement('button');d.className='c';d.setAttribute('role','gridcell');
+    if(given[i])d.classList.add('g');
+    if(i===sel)d.classList.add('sel');
+    else if(sv&&v===sv)d.classList.add('same');
+    if(v&&!given[i]&&v!==sol[i])d.classList.add('bad');
+    if(v)d.textContent=v;
+    else if(notes[i].size){const n=document.createElement('div');n.className='notes';
+      for(let k=1;k<=9;k++){const s=document.createElement('span');s.textContent=notes[i].has(k)?k:'';n.appendChild(s)}d.appendChild(n)}
+    d.setAttribute('aria-label','Row '+((i/9|0)+1)+' column '+(i%9+1)+(v?', '+v:', empty'));
+    d.onclick=()=>{sel=i;render()};
+    b.appendChild(d)});
+  const pad=$('pad');pad.innerHTML='';
+  for(let n=1;n<=9;n++){const k=document.createElement('button');k.textContent=n;
+    k.disabled=cur.filter(x=>x===n).length>=9;k.onclick=()=>place(n);pad.appendChild(k)}}
+function place(n){
+  if(sel<0||given[sel]||done)return;
+  if(noteMode){if(cur[sel])return;const s=notes[sel];s.has(n)?s.delete(n):s.add(n);render();return}
+  cur[sel]=n;notes[sel].clear();
+  if(n!==sol[sel])mistakes++;
+  else{const r=sel/9|0,c=sel%9,br=r-r%3,bc=c-c%3;
+    for(let k=0;k<9;k++){notes[r*9+k].delete(n);notes[k*9+c].delete(n);notes[(br+(k/3|0))*9+bc+k%3].delete(n)}}
+  render();
+  if(cur.every((v,i)=>v===sol[i])){done=true;$('msg').textContent='Solved in '+$('time').textContent+' with '+mistakes+' mistake'+(mistakes===1?'':'s')+'!'}}
+function erase(){if(sel<0||given[sel]||done)return;cur[sel]=0;notes[sel].clear();render()}
+function hint(){if(done)return;let i=sel;
+  if(i<0||given[i]||cur[i]===sol[i]){const e=[...Array(81).keys()].filter(k=>cur[k]!==sol[k]);if(!e.length)return;i=e[Math.random()*e.length|0]}
+  sel=i;cur[i]=sol[i];given[i]=true;notes[i].clear();render();
+  if(cur.every((v,k)=>v===sol[k])){done=true;$('msg').textContent='Solved! Hints used.'}}
+Object.keys(LEVELS).forEach(l=>{const b=document.createElement('button');b.textContent=l;
+  b.onclick=()=>{level=l;syncLevels();newGame()};b.dataset.l=l;$('levels').appendChild(b)});
+function syncLevels(){document.querySelectorAll('#levels button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.l===level))}
+$('restart').onclick=newGame;$('erase').onclick=erase;$('hint').onclick=hint;
+$('notes').onclick=()=>{noteMode=!noteMode;$('notes').setAttribute('aria-pressed',noteMode)};
+document.addEventListener('keydown',e=>{
+  if(e.key>='1'&&e.key<='9')place(+e.key);
+  else if(e.key==='Backspace'||e.key==='Delete'||e.key==='0')erase();
+  else if(e.key==='n'||e.key==='N')$('notes').click();
+  else if(sel>=0&&e.key.startsWith('Arrow')){e.preventDefault();
+    const d={ArrowLeft:-1,ArrowRight:1,ArrowUp:-9,ArrowDown:9}[e.key];const t=sel+d;
+    if(t>=0&&t<81&&!(d===-1&&sel%9===0)&&!(d===1&&sel%9===8)){sel=t;render();document.querySelectorAll('.c')[sel].focus()}}});
+syncLevels();newGame();
+</script>
+</body>
+</html>

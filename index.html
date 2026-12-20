@@ -39,6 +39,7 @@ h1{font-family:"Bagel Fat One",Nunito,sans-serif;font-weight:400;font-size:2.4re
 .c.lc{border-right:0}
 .c.lr{border-bottom:0}
 .c.g{color:var(--given)}
+.c.line{background:color-mix(in srgb,var(--sel) 35%,var(--panel))}
 .c.same{background:var(--same)}
 .c.sel{background:var(--sel)}
 .c.bad{background:var(--badbg);color:var(--bad)}
@@ -136,6 +137,7 @@ function render(){
     if(given[i])d.classList.add('g');
     if(i===sel)d.classList.add('sel');
     else if(sv&&v===sv)d.classList.add('same');
+    else if(sel>=0&&(r===(sel/N|0)||c===sel%N))d.classList.add('line');
     if(v&&!given[i]&&v!==sol[i])d.classList.add('bad');
     if(v)d.textContent=sym(v);
     else if(notes[i].size){const n=document.createElement('div');n.className='notes';

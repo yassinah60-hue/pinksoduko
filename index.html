@@ -30,19 +30,20 @@ h1{font-family:"Bagel Fat One",Nunito,sans-serif;font-weight:400;font-size:2.4re
 .levels{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:10px}
 .levels button{flex:1;padding:9px 0;border-radius:999px;border:2px solid var(--line);background:var(--panel);color:var(--ink);font:inherit;font-weight:800;cursor:pointer}
 .levels button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.sizes{grid-template-columns:repeat(2,1fr)}
 .bar{display:flex;justify-content:space-between;align-items:center;margin:6px 4px 8px;color:var(--soft);font-weight:800}
 #board{display:grid;grid-template-columns:repeat(9,1fr);border:3px solid var(--thick);border-radius:12px;overflow:hidden;background:var(--panel);aspect-ratio:1}
-.c{position:relative;display:flex;align-items:center;justify-content:center;border:0;border-right:1px solid var(--line);border-bottom:1px solid var(--line);background:transparent;color:var(--mine);font:800 clamp(1.1rem,5.5vw,1.7rem) Nunito,sans-serif;padding:0;cursor:pointer;min-width:0}
-.c:nth-child(9n+3),.c:nth-child(9n+6){border-right:2px solid var(--thick)}
-.c:nth-child(9n){border-right:0}
-.c:nth-child(n+19):nth-child(-n+27),.c:nth-child(n+46):nth-child(-n+54){border-bottom:2px solid var(--thick)}
-.c:nth-child(n+73){border-bottom:0}
+.c{position:relative;display:flex;align-items:center;justify-content:center;border:0;border-right:1px solid var(--line);border-bottom:1px solid var(--line);background:transparent;color:var(--mine);font:800 var(--fs,1.5rem) Nunito,sans-serif;padding:0;cursor:pointer;min-width:0}
+.c.rb{border-right:2px solid var(--thick)}
+.c.bb{border-bottom:2px solid var(--thick)}
+.c.lc{border-right:0}
+.c.lr{border-bottom:0}
 .c.g{color:var(--given)}
 .c.same{background:var(--same)}
 .c.sel{background:var(--sel)}
 .c.bad{background:var(--badbg);color:var(--bad)}
 .c:focus-visible{outline:3px solid var(--accent);outline-offset:-3px}
-.notes{display:grid;grid-template-columns:repeat(3,1fr);width:100%;height:100%;font-size:clamp(.5rem,2.3vw,.75rem);color:var(--soft);line-height:1}
+.notes{display:grid;grid-template-columns:repeat(3,1fr);width:100%;height:100%;font-size:var(--nfs,.7rem);color:var(--soft);line-height:1}
 .notes span{display:flex;align-items:center;justify-content:center}
 .pad{display:grid;grid-template-columns:repeat(9,1fr);gap:5px;margin-top:12px}
 .pad button{aspect-ratio:3/4;border-radius:10px;border:2px solid var(--line);background:var(--panel);color:var(--ink);font:800 1.3rem Nunito,sans-serif;cursor:pointer;padding:0}
@@ -58,6 +59,7 @@ button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
 <body>
 <main>
   <h1>Pink Sudoku</h1>
+  <div class="levels sizes" id="sizes"></div>
   <div class="levels" id="levels"></div>
   <div class="bar"><span id="lvl"></span><span id="mist"></span><span id="time">0:00</span></div>
   <div id="board" role="grid" aria-label="Sudoku board"></div>
@@ -71,77 +73,112 @@ button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
   <div id="msg" role="status"></div>
 </main>
 <script>
-const LEVELS={Easy:36,Medium:46,Hard:52,Expert:56,Master:58,Insane:62}; // cells removed
+const LEVELS={Easy:[36,100],Medium:[46,115],Hard:[52,128],Expert:[56,140],Master:[58,150],Insane:[62,160]}; // cells removed: [9x9, 16x16]
 const MAX=3; // max mistakes before game over
-let level='Easy',sol,puz,cur,notes,given,sel=-1,noteMode=false,mistakes=0,secs=0,timer,done=false;
+const CAP=25000; // search limit when checking a puzzle has one solution
+let level='Easy',size=9,N=9,B=3,sol,puz,cur,notes,given,sel=-1,noteMode=false,mistakes=0,secs=0,timer,done=false;
 const $=id=>document.getElementById(id);
 const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
-const ok=(g,i,v)=>{const r=i/9|0,c=i%9,br=r-r%3,bc=c-c%3;
-  for(let k=0;k<9;k++){if(g[r*9+k]===v||g[k*9+c]===v||g[(br+(k/3|0))*9+bc+k%3]===v)return false}return true};
-function fill(g){const i=g.indexOf(0);if(i<0)return true;
-  for(const v of shuffle([1,2,3,4,5,6,7,8,9])){if(ok(g,i,v)){g[i]=v;if(fill(g))return true;g[i]=0}}return false}
-function count(g,lim){let b=-1,bc=null;
-  for(let i=0;i<81;i++){if(g[i])continue;const c=[];for(let v=1;v<=9;v++)if(ok(g,i,v))c.push(v);
-    if(!c.length)return 0;if(!bc||c.length<bc.length){b=i;bc=c;if(c.length===1)break}}
-  if(b<0)return 1;let n=0;
-  for(const v of bc){if(n>=lim)break;g[b]=v;n+=count(g,lim-n);g[b]=0}return n}
+const sym=v=>v.toString(17).toUpperCase(); // 1-9 then A-G
+const pc=m=>{let n=0;while(m){m&=m-1;n++}return n};
+const boxOf=i=>((i/N/B|0)*B)+((i%N)/B|0);
+function fullGrid(){
+  const k=[...Array(B).keys()];
+  const order=()=>shuffle(k.slice()).flatMap(x=>shuffle(k.slice()).map(y=>x*B+y));
+  const rows=order(),cols=order(),dg=shuffle([...Array(N).keys()].map(x=>x+1));
+  const g=[];
+  for(let r=0;r<N;r++)for(let c=0;c<N;c++)g.push(dg[(B*(rows[r]%B)+((rows[r]/B)|0)+cols[c])%N]);
+  return g}
+function count(g,lim){
+  const R=Array(N).fill(0),C=Array(N).fill(0),X=Array(N).fill(0);
+  for(let i=0;i<N*N;i++){const v=g[i];if(v){const m=1<<v;R[i/N|0]|=m;C[i%N]|=m;X[boxOf(i)]|=m}}
+  const ALL=((1<<(N+1))-1)&~1;let nodes=0,found=0;
+  (function go(){
+    if(found>=lim||nodes>CAP)return;nodes++;
+    let b=-1,bm=0,bn=99;
+    for(let i=0;i<N*N;i++){if(g[i])continue;
+      const m=ALL&~(R[i/N|0]|C[i%N]|X[boxOf(i)]),n=pc(m);
+      if(n<bn){bn=n;b=i;bm=m;if(n<=1)break}}
+    if(b<0){found++;return}
+    if(bn===0)return;
+    const r=b/N|0,c=b%N,x=boxOf(b);
+    for(let v=1;v<=N;v++){const m=1<<v;if(!(bm&m))continue;
+      g[b]=v;R[r]|=m;C[c]|=m;X[x]|=m;go();g[b]=0;R[r]&=~m;C[c]&=~m;X[x]&=~m;
+      if(found>=lim||nodes>CAP)return}
+  })();
+  return nodes>CAP&&found<lim?2:found}
 function generate(){
-  const s=Array(81).fill(0);fill(s);const p=s.slice();let removed=0;
-  for(const i of shuffle([...Array(81).keys()])){if(removed>=LEVELS[level])break;
+  const s=fullGrid(),p=s.slice();let removed=0;const target=LEVELS[level][N===16?1:0];
+  for(const i of shuffle([...Array(N*N).keys()])){if(removed>=target)break;
     const v=p[i];p[i]=0;if(count(p.slice(),2)!==1)p[i]=v;else removed++}
   return[s,p]}
 function newGame(){
+  N=size;B=Math.sqrt(N);
   [sol,puz]=generate();cur=puz.slice();given=puz.map(v=>v!==0);
-  notes=Array.from({length:81},()=>new Set());sel=-1;mistakes=0;secs=0;done=false;
+  notes=Array.from({length:N*N},()=>new Set());sel=-1;mistakes=0;secs=0;done=false;
   $('msg').textContent='';clearInterval(timer);
   timer=setInterval(()=>{if(!done){secs++;$('time').textContent=Math.floor(secs/60)+':'+String(secs%60).padStart(2,'0')}},1000);
   $('time').textContent='0:00';render()}
 function render(){
-  $('lvl').textContent=level;$('mist').textContent='Mistakes '+mistakes+'/'+MAX;
+  $('lvl').textContent=level+' '+N+'×'+N;$('mist').textContent='Mistakes '+mistakes+'/'+MAX;
   const b=$('board');b.innerHTML='';
+  b.style.gridTemplateColumns='repeat('+N+',1fr)';
+  b.style.setProperty('--fs',N===16?'clamp(.6rem,3vw,1.05rem)':'clamp(1.1rem,5.5vw,1.7rem)');
+  b.style.setProperty('--nfs',N===16?'clamp(.3rem,1.2vw,.45rem)':'clamp(.5rem,2.3vw,.75rem)');
   const sv=sel>=0?cur[sel]:0;
   cur.forEach((v,i)=>{
+    const r=i/N|0,c=i%N;
     const d=document.createElement('button');d.className='c';d.setAttribute('role','gridcell');
+    if(c%B===B-1&&c<N-1)d.classList.add('rb');
+    if(r%B===B-1&&r<N-1)d.classList.add('bb');
+    if(c===N-1)d.classList.add('lc');
+    if(r===N-1)d.classList.add('lr');
     if(given[i])d.classList.add('g');
     if(i===sel)d.classList.add('sel');
     else if(sv&&v===sv)d.classList.add('same');
     if(v&&!given[i]&&v!==sol[i])d.classList.add('bad');
-    if(v)d.textContent=v;
+    if(v)d.textContent=sym(v);
     else if(notes[i].size){const n=document.createElement('div');n.className='notes';
-      for(let k=1;k<=9;k++){const s=document.createElement('span');s.textContent=notes[i].has(k)?k:'';n.appendChild(s)}d.appendChild(n)}
-    d.setAttribute('aria-label','Row '+((i/9|0)+1)+' column '+(i%9+1)+(v?', '+v:', empty'));
+      n.style.gridTemplateColumns='repeat('+B+',1fr)';
+      for(let k=1;k<=N;k++){const s=document.createElement('span');s.textContent=notes[i].has(k)?sym(k):'';n.appendChild(s)}d.appendChild(n)}
+    d.setAttribute('aria-label','Row '+(r+1)+' column '+(c+1)+(v?', '+sym(v):', empty'));
     d.onclick=()=>{sel=i;render()};
     b.appendChild(d)});
   const pad=$('pad');pad.innerHTML='';
-  for(let n=1;n<=9;n++){const k=document.createElement('button');k.textContent=n;
-    k.disabled=cur.filter(x=>x===n).length>=9;k.onclick=()=>place(n);pad.appendChild(k)}}
+  pad.style.gridTemplateColumns='repeat('+(N===16?8:9)+',1fr)';
+  for(let n=1;n<=N;n++){const k=document.createElement('button');k.textContent=sym(n);
+    k.disabled=cur.filter(x=>x===n).length>=N;k.onclick=()=>place(n);pad.appendChild(k)}}
 function place(n){
   if(sel<0||given[sel]||done)return;
   if(noteMode){if(cur[sel])return;const s=notes[sel];s.has(n)?s.delete(n):s.add(n);render();return}
   cur[sel]=n;notes[sel].clear();
   if(n!==sol[sel]){mistakes++;
     if(mistakes>=MAX){done=true;$('msg').textContent='Game over: '+MAX+' mistakes. Press New game to try again.'}}
-  else{const r=sel/9|0,c=sel%9,br=r-r%3,bc=c-c%3;
-    for(let k=0;k<9;k++){notes[r*9+k].delete(n);notes[k*9+c].delete(n);notes[(br+(k/3|0))*9+bc+k%3].delete(n)}}
+  else{const r=sel/N|0,c=sel%N,x=boxOf(sel);
+    for(let i=0;i<N*N;i++){if(i/N|0===r||i%N===c||boxOf(i)===x)notes[i].delete(n)}}
   render();
   if(cur.every((v,i)=>v===sol[i])){done=true;$('msg').textContent='Solved in '+$('time').textContent+' with '+mistakes+' mistake'+(mistakes===1?'':'s')+'!'}}
 function erase(){if(sel<0||given[sel]||done)return;cur[sel]=0;notes[sel].clear();render()}
 function hint(){if(done)return;let i=sel;
-  if(i<0||given[i]||cur[i]===sol[i]){const e=[...Array(81).keys()].filter(k=>cur[k]!==sol[k]);if(!e.length)return;i=e[Math.random()*e.length|0]}
+  if(i<0||given[i]||cur[i]===sol[i]){const e=[...Array(N*N).keys()].filter(k=>cur[k]!==sol[k]);if(!e.length)return;i=e[Math.random()*e.length|0]}
   sel=i;cur[i]=sol[i];given[i]=true;notes[i].clear();render();
   if(cur.every((v,k)=>v===sol[k])){done=true;$('msg').textContent='Solved! Hints used.'}}
 Object.keys(LEVELS).forEach(l=>{const b=document.createElement('button');b.textContent=l;
-  b.onclick=()=>{level=l;syncLevels();newGame()};b.dataset.l=l;$('levels').appendChild(b)});
-function syncLevels(){document.querySelectorAll('#levels button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.l===level))}
+  b.onclick=()=>{level=l;syncLevels();$('msg').textContent='Making your board...';setTimeout(newGame,20)};b.dataset.l=l;$('levels').appendChild(b)});
+[9,16].forEach(s=>{const b=document.createElement('button');b.textContent=s+'×'+s;b.dataset.s=s;
+  b.onclick=()=>{size=s;syncLevels();$('msg').textContent='Making your board...';setTimeout(newGame,20)};$('sizes').appendChild(b)});
+function syncLevels(){document.querySelectorAll('#levels button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.l===level));
+  document.querySelectorAll('#sizes button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.s===size))}
 $('restart').onclick=newGame;$('erase').onclick=erase;$('hint').onclick=hint;
 $('notes').onclick=()=>{noteMode=!noteMode;$('notes').setAttribute('aria-pressed',noteMode)};
 document.addEventListener('keydown',e=>{
-  if(e.key>='1'&&e.key<='9')place(+e.key);
-  else if(e.key==='Backspace'||e.key==='Delete'||e.key==='0')erase();
-  else if(e.key==='n'||e.key==='N')$('notes').click();
-  else if(sel>=0&&e.key.startsWith('Arrow')){e.preventDefault();
-    const d={ArrowLeft:-1,ArrowRight:1,ArrowUp:-9,ArrowDown:9}[e.key];const t=sel+d;
-    if(t>=0&&t<81&&!(d===-1&&sel%9===0)&&!(d===1&&sel%9===8)){sel=t;render();document.querySelectorAll('.c')[sel].focus()}}});
+  const k=e.key;
+  if(k.length===1&&/[1-9a-g]/i.test(k)){const v=parseInt(k,17);if(v<=N)place(v)}
+  else if(k==='Backspace'||k==='Delete'||k==='0')erase();
+  else if(k==='n'||k==='N')$('notes').click();
+  else if(sel>=0&&k.startsWith('Arrow')){e.preventDefault();
+    const d={ArrowLeft:-1,ArrowRight:1,ArrowUp:-N,ArrowDown:N}[k];const t=sel+d;
+    if(t>=0&&t<N*N&&!(d===-1&&sel%N===0)&&!(d===1&&sel%N===N-1)){sel=t;render();document.querySelectorAll('.c')[sel].focus()}}});
 syncLevels();newGame();
 </script>
 </body>

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Kiwi</title>
-<meta name="claude:search" content="Kiwi is a pink collection of classic games: Sudoku (9x9 and 16x16), Minesweeper and Klondike Solitaire. Every game has difficulty levels and a fresh random board each time. Works on phones and desktops.">
+<meta name="claude:search" content="Kiwi is a pink collection of classic games: Sudoku (9x9 and 16x16), Minesweeper, Klondike Solitaire, Hangman, Wordle and Meowdoku. Every game has difficulty levels, wins earn points, and there is a leaderboard. Works on phones and desktops.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -105,6 +105,28 @@ body.menu #drawer{transform:none;visibility:visible;transition:transform .35s cu
 .kc img.cat{width:84%;height:84%;border-radius:50%;object-fit:cover;pointer-events:none;box-shadow:0 0 0 2px #3a1528}
 #win{position:fixed;inset:0;z-index:60;display:flex;align-items:center;justify-content:center;background:rgba(60,10,35,.6);overflow:hidden}
 #win[hidden]{display:none}
+.levels.two{grid-template-columns:repeat(2,1fr)}
+#acct{position:absolute;right:10px;top:calc(10px + env(safe-area-inset-top,0px));z-index:20;max-width:46vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:7px 14px;border-radius:999px;border:2px solid var(--accent);background:var(--panel);color:var(--ink);font:800 .95rem Nunito,sans-serif;cursor:pointer}
+#auth{position:fixed;inset:0;z-index:70;display:flex;align-items:center;justify-content:center;background:rgba(60,10,35,.6);padding:16px}
+#auth[hidden]{display:none}
+.authcard{background:var(--panel);color:var(--ink);border:3px solid var(--accent);border-radius:24px;padding:22px;width:min(92vw,380px);display:grid;gap:10px}
+.authcard h2{font:400 1.7rem "Bagel Fat One",Nunito,sans-serif;color:var(--accent);margin:0;text-align:center}
+.authcard p{margin:0;color:var(--soft);font-weight:700;font-size:.9rem;text-align:center}
+.authcard input{padding:12px 14px;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--ink);font:800 1rem Nunito,sans-serif;min-width:0}
+.authcard input:focus-visible{outline:3px solid var(--accent);outline-offset:1px}
+.authcard .main{padding:12px;border:0;border-radius:999px;background:var(--accent);color:var(--accent-ink);font:800 1.05rem Nunito,sans-serif;cursor:pointer}
+.authcard .main:disabled{opacity:.6;cursor:default}
+.authcard .ghost{padding:6px;border:0;background:none;color:var(--soft);font:800 .95rem Nunito,sans-serif;cursor:pointer}
+#amsg{min-height:1.3em;color:var(--bad);font-weight:800;font-size:.9rem;text-align:center}
+.bme{text-align:center;color:var(--soft);font-weight:800;margin:0 0 10px}
+.brow{display:grid;grid-template-columns:3em 1fr auto;gap:8px;align-items:center;padding:10px 14px;border-radius:14px;background:var(--panel);border:2px solid var(--line);margin-bottom:6px;font-weight:800}
+.brow.me{border-color:var(--accent);background:var(--same)}
+.brow .rk{color:var(--soft)}.brow .nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.brow .pt{color:var(--accent)}
+#bmsg{min-height:1.5em;text-align:center;font-weight:800;color:var(--accent);margin:10px 0}
+.how{margin-top:14px;color:var(--soft);font-weight:700}.how summary{cursor:pointer;font-weight:800;color:var(--ink)}.how li{margin:4px 0}
+#winpts{display:block;color:var(--accent);font-weight:800;margin-bottom:12px;min-height:1.3em}
+#winsign{display:block;margin:0 auto 12px;padding:10px 20px;border:2px solid var(--accent);border-radius:999px;background:transparent;color:var(--accent);font:800 1rem Nunito,sans-serif;cursor:pointer}
+#winsign[hidden],#winpending{display:none}
 .wincard{position:relative;z-index:2;background:var(--panel);color:var(--ink);border:3px solid var(--accent);border-radius:28px;padding:28px 34px;text-align:center;max-width:min(92vw,420px);animation:pop .5s cubic-bezier(.2,1.4,.4,1)}
 .wincard .kiwi{font-size:5.5rem;line-height:1;animation:bob 1s ease-in-out infinite}
 .wincard h2{font:400 clamp(2rem,9vw,2.8rem) "Bagel Fat One",Nunito,sans-serif;color:var(--accent);margin:8px 0 4px}
@@ -149,7 +171,8 @@ body.menu #drawer{transform:none;visibility:visible;transition:transform .35s cu
       <button data-g="solit">🃏 Solitaire<span>Klondike · 4 levels</span></button>
       <button data-g="hang">🔤 Hangman<span>Guess the word · 4 levels</span></button>
       <button data-g="word">🟩 Wordle<span>A new word every day</span></button>
-      <button data-g="meow">🐱 Meowdoku<span>One cat per row, column and colour · 4 levels</span></button>
+      <button data-g="meow">🐱 Meowdoku<span>One cat per row, column and colour · 7 levels</span></button>
+      <button data-g="board">🏆 Leaderboard<span>Sign in, earn points, climb the ranks</span></button>
     </div>
   </section>
   <section id="g-sudoku" hidden>
@@ -207,9 +230,28 @@ body.menu #drawer{transform:none;visibility:visible;transition:transform .35s cu
     <div class="tools"><button id="khint">Hint</button><button id="kclear">Clear</button><button id="knew" class="new">New puzzle</button></div>
     <div id="kmsg" role="status"></div>
   </section>
+  <section id="g-board" hidden>
+    <p class="sub">Win games to earn points · harder levels pay more</p>
+    <div id="bme" class="bme"></div>
+    <div id="blist"></div>
+    <div id="bmsg" role="status"></div>
+    <div class="tools"><button id="bsign">Sign in</button><button id="brefresh">Refresh</button><button id="bout" hidden>Sign out</button></div>
+    <details class="how"><summary>How points work</summary>
+      <p>Every win earns points that depend on the level. Win without mistakes or hints and you get <b>+25%</b>. Wordle: no bonus after more than 2 guesses.</p>
+      <ul>
+        <li><b>Sudoku 9×9</b>: Easy 10 · Medium 20 · Hard 35 · Expert 55 · Master 80 · Insane 110</li>
+        <li><b>Sudoku 16×16</b>: Easy 30 · Medium 50 · Hard 80 · Expert 120 · Master 170 · Insane 230</li>
+        <li><b>Minesweeper</b>: Easy 10 · Medium 30 · Hard 60 · Expert 100</li>
+        <li><b>Solitaire</b>: Easy 10 · Medium 25 · Hard 40 · Expert 70</li>
+        <li><b>Hangman</b>: Easy 5 · Medium 10 · Hard 20 · Expert 35</li>
+        <li><b>Wordle</b>: 15 (once a day)</li>
+        <li><b>Meowdoku</b>: Easy 10 · Medium 25 · Hard 45 · Expert 70 · Master 100 · Insane 140 · Nightmare 190</li>
+      </ul>
+    </details>
+  </section>
 </main>
 <div id="win" hidden role="dialog" aria-label="You won">
-  <div class="wincard"><div class="kiwi">🥝</div><h2>Congratulations!</h2><p>You’ve won a kiwi!</p><span id="winsub"></span><button id="winbtn">Yay!</button></div>
+  <div class="wincard"><div class="kiwi">🥝</div><h2>Congratulations!</h2><p>You’ve won a kiwi!</p><span id="winsub"></span><span id="winpts"></span><button id="winsign" hidden>Sign in to save points</button><button id="winpending" hidden></button><button id="winbtn">Yay!</button></div>
 </div>
 <div id="scrim"></div>
 <aside id="drawer" aria-label="Games">
@@ -221,13 +263,27 @@ body.menu #drawer{transform:none;visibility:visible;transition:transform .35s cu
   <button data-g="hang" aria-pressed="false">🔤 Hangman</button>
   <button data-g="word" aria-pressed="false">🟩 Wordle</button>
   <button data-g="meow" aria-pressed="false">🐱 Meowdoku</button>
+  <button data-g="board" aria-pressed="false">🏆 Leaderboard</button>
 </aside>
 <button id="tab" aria-label="Open games menu">☰ Games</button>
+<button id="acct" aria-label="Account">Sign in</button>
+<div id="auth" hidden role="dialog" aria-label="Sign in or create an account">
+  <form class="authcard" id="aform">
+    <h2>Join the leaderboard</h2>
+    <div class="levels two" id="amode"><button type="button" data-m="up" aria-pressed="true">Create account</button><button type="button" data-m="in" aria-pressed="false">Sign in</button></div>
+    <p id="anote"></p>
+    <input id="aemail" type="email" placeholder="Email" autocomplete="email" required>
+    <input id="apass" type="password" placeholder="Password (8+ characters)" autocomplete="new-password" minlength="8" required>
+    <div id="amsg" role="alert"></div>
+    <button id="asubmit" type="submit" class="main">Create account</button>
+    <button id="aclose" type="button" class="ghost">Not now</button>
+  </form>
+</div>
 <script>
 const LEVELS={Easy:[36,100],Medium:[46,115],Hard:[52,128],Expert:[56,140],Master:[58,150],Insane:[62,160]}; // cells removed: [9x9, 16x16]
 const MAX=3; // max mistakes before game over
 const CAP=25000; // search limit when checking a puzzle has one solution
-let level='Easy',size=9,N=9,B=3,sol,puz,cur,notes,given,sel=-1,noteMode=false,mistakes=0,secs=0,timer,done=false,tidy=false,zoomW=1100;
+let level='Easy',size=9,N=9,B=3,sol,puz,cur,notes,given,sel=-1,noteMode=false,mistakes=0,secs=0,timer,done=false,tidy=false,zoomW=1100,hintsUsed=0;
 const $=id=>document.getElementById(id);
 const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
 const sym=v=>v.toString(17).toUpperCase(); // 1-9 then A-G
@@ -266,7 +322,7 @@ function generate(){
 function newGame(){
   N=size;B=Math.sqrt(N);
   [sol,puz]=generate();cur=puz.slice();given=puz.map(v=>v!==0);
-  notes=Array.from({length:N*N},()=>new Set());sel=-1;mistakes=0;secs=0;done=false;
+  notes=Array.from({length:N*N},()=>new Set());sel=-1;mistakes=0;hintsUsed=0;secs=0;done=false;
   $('msg').textContent='';clearInterval(timer);
   timer=setInterval(()=>{if(!done){secs++;$('time').textContent=Math.floor(secs/60)+':'+String(secs%60).padStart(2,'0')}},1000);
   $('time').textContent='0:00';render()}
@@ -311,14 +367,14 @@ function place(n){
     if(mistakes>=MAX){done=true;$('msg').textContent='Game over: '+MAX+' mistakes. Press New game to try again.'}}
   else if(tidy)clearPeers(sel,n);
   render();
-  if(cur.every((v,i)=>v===sol[i])){done=true;$('msg').textContent='Solved in '+$('time').textContent+' with '+mistakes+' mistake'+(mistakes===1?'':'s')+'!';celebrate('Sudoku solved!')}}
+  if(cur.every((v,i)=>v===sol[i])){done=true;$('msg').textContent='Solved in '+$('time').textContent+' with '+mistakes+' mistake'+(mistakes===1?'':'s')+'!';win('Sudoku solved!','sudoku',level+' '+N+'x'+N,secs,mistakes+hintsUsed)}}
 function clearPeers(p,n){const r=p/N|0,c=p%N,x=boxOf(p);
   for(let i=0;i<N*N;i++){if((i/N|0)===r||i%N===c||boxOf(i)===x)notes[i].delete(n)}}
 function erase(){if(sel<0||given[sel]||done)return;cur[sel]=0;notes[sel].clear();render()}
 function hint(){if(done)return;let i=sel;
   if(i<0||given[i]||cur[i]===sol[i]){const e=[...Array(N*N).keys()].filter(k=>cur[k]!==sol[k]);if(!e.length)return;i=e[Math.random()*e.length|0]}
-  sel=i;cur[i]=sol[i];given[i]=true;notes[i].clear();if(tidy)clearPeers(i,sol[i]);render();
-  if(cur.every((v,k)=>v===sol[k])){done=true;$('msg').textContent='Solved! Hints used.';celebrate('Sudoku solved!')}}
+  hintsUsed++;sel=i;cur[i]=sol[i];given[i]=true;notes[i].clear();if(tidy)clearPeers(i,sol[i]);render();
+  if(cur.every((v,k)=>v===sol[k])){done=true;$('msg').textContent='Solved! Hints used.';win('Sudoku solved!','sudoku',level+' '+N+'x'+N,secs,mistakes+hintsUsed)}}
 Object.keys(LEVELS).forEach(l=>{const b=document.createElement('button');b.textContent=l;
   b.onclick=()=>{level=l;syncLevels();$('msg').textContent='Making your board...';setTimeout(newGame,20)};b.dataset.l=l;$('levels').appendChild(b)});
 [9,16].forEach(s=>{const b=document.createElement('button');b.textContent=s+'×'+s;b.dataset.s=s;
@@ -345,16 +401,69 @@ function celebrate(sub){const w=$('win');$('winsub').textContent=sub||'';w.hidde
     s.style.cssText='left:'+Math.random()*100+'%;background:hsl('+(Math.random()*360|0)+' 85% 65%);animation-delay:'+Math.random()*.8+'s;animation-duration:'+(2+Math.random()*2)+'s';w.appendChild(s)}}
 $('winbtn').onclick=()=>{$('win').hidden=true};
 $('win').onclick=e=>{if(e.target.id==='win')$('win').hidden=true};
+// ===== Accounts, points and leaderboard (Neon Auth + Data API) =====
+// The database decides how many points a win is worth (public.point_rules); this code only reports "game, level, time, mistakes".
+const AUTH_URL='https://ep-dark-firefly-bh597xu7.neonauth.c-10.eu-central-1.aws.neon.tech/neondb/auth',
+  API_URL='https://ep-dark-firefly-bh597xu7.apirest.c-10.eu-central-1.aws.neon.tech/neondb/rest/v1';
+let neon=null,neonP=null,me=null,authMode='up';
+function neonLoad(){return neonP||(neonP=import('https://esm.sh/@neon/neon-js').then(m=>{neon=m.createClient({auth:{url:AUTH_URL},dataApi:{url:API_URL}});return neon}).catch(e=>{neonP=null;throw new Error('Could not reach the sign-in service. Check your connection and try again.')}))}
+const unwrap=r=>{if(r&&r.error)throw new Error(r.error.message||'Something went wrong');return r&&typeof r==='object'&&'data' in r?r.data:r};
+function paintAcct(){const b=$('acct');b.textContent=me?'🥝 '+me.username:'Sign in';b.title=me?'Your account and the leaderboard':'Sign in or create an account to earn points';
+  $('bout').hidden=!me}
+async function loadMe(){const c=await neonLoad(),s=unwrap(await c.auth.getSession());
+  me=s&&s.user?{email:s.user.email,username:unwrap(await c.rpc('ensure_profile'))}:null;paintAcct()}
+function openAuth(m){setAuthMode(m||authMode);$('amsg').textContent='';$('auth').hidden=false;setTimeout(()=>$('aemail').focus(),30)}
+function closeAuth(){$('auth').hidden=true}
+function setAuthMode(m){authMode=m;document.querySelectorAll('#amode button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===m));
+  $('asubmit').textContent=m==='up'?'Create account':'Sign in';$('apass').autocomplete=m==='up'?'new-password':'current-password';
+  $('anote').textContent=m==='up'?'You’ll get a random username. Only your username is shown to other players.':'Welcome back!'}
+$('amode').onclick=e=>{const b=e.target.closest('button');if(b)setAuthMode(b.dataset.m)};
+$('aclose').onclick=closeAuth;$('auth').onclick=e=>{if(e.target.id==='auth')closeAuth()};
+$('aform').onsubmit=async e=>{e.preventDefault();const em=$('aemail').value.trim(),pw=$('apass').value;$('amsg').textContent='';
+  if(!em||pw.length<8){$('amsg').textContent='Enter your email and a password with at least 8 characters.';return}
+  $('asubmit').disabled=true;
+  try{const c=await neonLoad();
+    unwrap(authMode==='up'?await c.auth.signUp.email({email:em,password:pw,name:'Kiwi player'}):await c.auth.signIn.email({email:em,password:pw}));
+    await loadMe();$('apass').value='';closeAuth();if(game==='board')loadBoard();
+    if(!$('win').hidden)$('winpending').click()}
+  catch(err){$('amsg').textContent=err.message}
+  $('asubmit').disabled=false};
+$('acct').onclick=()=>me?showGame('board'):openAuth('in');
+$('bout').onclick=async()=>{try{const c=await neonLoad();await c.auth.signOut()}catch(e){}me=null;paintAcct();loadBoard()};
+// sending a win to the database
+let lastWin=null;
+async function award(w){if(!me)return null;
+  const c=await neonLoad();return unwrap(await c.rpc('submit_score',{p_game:w.game,p_level:w.level,p_seconds:w.secs|0,p_mistakes:w.mist|0}))}
+function win(sub,game,level,secs,mist){celebrate(sub);lastWin={game,level,secs,mist,saved:false};showWinPoints()}
+async function showWinPoints(){const el=$('winpts'),w=lastWin;$('winsign').hidden=true;if(!w)return;
+  if(!me){el.textContent='Sign in to earn leaderboard points for this win.';$('winsign').hidden=false;return}
+  if(w.saved)return;w.saved=true;el.textContent='Saving your points…';
+  try{const r=await award(w);el.textContent='+'+r.points+' points'+(r.bonus?' (clean-play bonus!)':'')+' · total '+r.total+' · rank #'+r.rank}
+  catch(e){w.saved=false;el.textContent='Points not saved: '+e.message}}
+$('winsign').onclick=()=>{$('win').hidden=true;openAuth('up')};
+$('winpending').onclick=()=>showWinPoints();
+// leaderboard page
+async function loadBoard(){const list=$('blist'),msg=$('bmsg');list.textContent='';$('bme').textContent='';
+  if(!me){msg.textContent='Sign in to see the leaderboard and earn points.';$('bsign').hidden=false;return}
+  $('bsign').hidden=true;msg.textContent='Loading…';
+  try{const c=await neonLoad(),d=unwrap(await c.rpc('leaderboard',{lim:25}));msg.textContent='';
+    $('bme').textContent=d.me?'You are '+me.username+' · rank #'+d.me.rank+' · '+d.me.total+' points · '+d.me.wins+' win'+(d.me.wins===1?'':'s'):'You are '+me.username+' · no points yet. Win a game!';
+    if(!d.top.length)msg.textContent='No scores yet. Be the first!';
+    d.top.forEach(r=>{const row=document.createElement('div');row.className='brow'+(r.me?' me':'');
+      [['#'+r.rank,'rk'],[r.username+(r.me?' (you)':''),'nm'],[r.total+' pts','pt']].forEach(([t,k])=>{const s=document.createElement('span');s.className=k;s.textContent=t;row.appendChild(s)});list.appendChild(row)})}
+  catch(e){msg.textContent=e.message}}
+$('brefresh').onclick=loadBoard;$('bsign').onclick=()=>openAuth('in');
+loadMe().catch(()=>{});
 // ===== Navigation =====
 let game='home',sStarted=0;
-function showGame(g){game=g;['home','sudoku','mine','solit','hang','word','meow'].forEach(x=>$('g-'+x).hidden=x!==g);
+function showGame(g){game=g;['home','sudoku','mine','solit','hang','word','meow','board'].forEach(x=>$('g-'+x).hidden=x!==g);
   document.querySelectorAll('#drawer button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.g===g));
-  document.body.classList.remove('menu');window.scrollTo(0,0);
+  document.body.classList.remove('menu');window.scrollTo(0,0);if(g==='board')loadBoard();
   if(g==='sudoku'){if(!sStarted){sStarted=1;secs=0}render()}else document.querySelector('main').style.maxWidth=g==='mine'?'640px':g==='solit'?'560px':'460px'}
 document.querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>showGame(b.dataset.g));
 $('tab').onclick=()=>document.body.classList.add('menu');
 $('scrim').onclick=()=>document.body.classList.remove('menu');
-document.addEventListener('keydown',e=>{if(e.key==='Escape'){document.body.classList.remove('menu');$('win').hidden=true}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){document.body.classList.remove('menu');$('win').hidden=true;closeAuth()}});
 function lv(id,L,cur,set){const box=$(id);const paint=()=>box.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.l===cur()));
   Object.keys(L).forEach(l=>{const b=document.createElement('button');b.textContent=l;b.dataset.l=l;b.onclick=()=>{set(l);paint()};box.appendChild(b)});paint()}
 // ===== Minesweeper =====
@@ -371,7 +480,7 @@ function msOpen(i){if(mover)return;const c=mb[i];
     mtimer=setInterval(()=>{msecs++;$('mtime').textContent=msecs},1000)}
   const st=[i];while(st.length){const j=st.pop(),d=mb[j];if(d.o||d.f)continue;d.o=1;if(!d.n&&!d.m)msNb(j).forEach(k=>st.push(k))}
   if(c.m){c.x=1;mover=true;clearInterval(mtimer);mb.forEach(d=>{if(d.m)d.o=1});$('mmsg').textContent='Boom! Game over.'}
-  else if(mb.every(d=>d.m||d.o)){mover=true;clearInterval(mtimer);mb.forEach(d=>{if(d.m)d.f=1});$('mmsg').textContent='Cleared in '+msecs+'s!';celebrate('Minesweeper cleared in '+msecs+'s')}
+  else if(mb.every(d=>d.m||d.o)){mover=true;clearInterval(mtimer);mb.forEach(d=>{if(d.m)d.f=1});$('mmsg').textContent='Cleared in '+msecs+'s!';win('Minesweeper cleared in '+msecs+'s','mine',ml,msecs,0)}
   msRender()}
 function msFlag(i){const c=mb[i];if(mover||c.o)return;c.f^=1;msRender()}
 const FLAG='<svg class="fl" viewBox="0 0 24 24" aria-label="flag"><rect x="5.4" y="4" width="0.9" height="15.6" rx=".3" fill="#7a4a22"/><path d="M6.3 4.8C9 6.2 12 5 14.5 4S17 3.8 18.2 4.7V13C16 12 14 11.8 12 12.6S8 13.8 6.3 13.1Z" fill="#e6288a"/></svg>';
@@ -386,15 +495,15 @@ $('mnew').onclick=msNew;
 lv('mlevels',MS,()=>ml,l=>{ml=l;msNew()});
 // ===== Solitaire (Klondike) =====
 const SL={Easy:[1,99],Medium:[1,3],Hard:[3,99],Expert:[3,3]},RK=['','A','2','3','4','5','6','7','8','9','10','J','Q','K'],SU='♠♥♦♣';
-let sl='Easy',sk,wa,fd,tb,sc,spass,smv,sdone;
+let sl='Easy',sk,wa,fd,tb,sc,spass,smv,sdone,sT0=0;
 const isRed=c=>c.s===1||c.s===2;
 function sNew(){const d=[];for(let s=0;s<4;s++)for(let r=1;r<=13;r++)d.push({s,r,u:0});shuffle(d);
   tb=[];for(let c=0;c<7;c++){tb.push(d.splice(0,c+1));tb[c][c].u=1}
-  sk=d;wa=[];fd=[[],[],[],[]];sc=null;spass=0;smv=0;sdone=false;$('smsg').textContent='';sRender()}
+  sk=d;wa=[];fd=[[],[],[],[]];sc=null;spass=0;smv=0;sdone=false;sT0=Date.now();$('smsg').textContent='';sRender()}
 const sGet=()=>!sc?[]:sc.f==='w'?wa.slice(-1):tb[sc.c].slice(sc.i);
 const sRem=()=>{sc.f==='w'?wa.pop():tb[sc.c].splice(sc.i)};
 function sAfter(){sc=null;smv++;tb.forEach(c=>{if(c.length)c[c.length-1].u=1});
-  if(fd.every(f=>f.length===13)){sdone=true;$('smsg').textContent='You won in '+smv+' moves!';celebrate('Solitaire won in '+smv+' moves')}}
+  if(fd.every(f=>f.length===13)){sdone=true;$('smsg').textContent='You won in '+smv+' moves!';win('Solitaire won in '+smv+' moves','solit',sl,Math.round((Date.now()-sT0)/1000),0)}}
 function sFound(only){const cs=sGet();if(cs.length!==1)return false;const k=cs[0];
   for(let f=0;f<4;f++){if(only!==undefined&&f!==only)continue;const t=fd[f][fd[f].length-1];
     if(t?(t.s===k.s&&t.r===k.r-1):k.r===1){sRem();fd[f].push(k);sAfter();return true}}return false}
@@ -456,10 +565,10 @@ const HM={Easy:[8,'lemon pink apple bread cloud tiger beach music happy river sm
   Hard:[6,'chocolate adventure butterfly telephone dinosaur mountain umbrella hamburger astronaut crocodile pineapple fireworks waterfall notebook'],
   Expert:[5,'refrigerator imagination extraordinary kaleidoscope thunderstorm trampoline encyclopedia strawberries marshmallow caterpillar butterscotch constellation chrysanthemum skateboarding photographer']};
 const HP=['<path d="M10 130H70"/>','<path d="M25 130V10"/>','<path d="M25 10H85"/>','<path d="M85 10V28"/>','<circle cx="85" cy="38" r="10"/>','<path d="M85 48V90"/>','<path d="M85 58L68 75M85 58L102 75"/>','<path d="M85 90L70 115M85 90L100 115"/>'];
-let hl='Easy',hw,hg,hmax,hwr,hover;
-function hNew(){const[m,l]=HM[hl],a=l.split(' ');hw=a[Math.random()*a.length|0];hmax=m;hg=new Set();hwr=0;hover=false;$('hmsg').textContent='';hRender()}
+let hl='Easy',hw,hg,hmax,hwr,hover,hT0=0;
+function hNew(){const[m,l]=HM[hl],a=l.split(' ');hw=a[Math.random()*a.length|0];hmax=m;hg=new Set();hwr=0;hover=false;hT0=Date.now();$('hmsg').textContent='';hRender()}
 function hCheck(){
-  if([...hw].every(c=>hg.has(c))){hover=true;$('hmsg').textContent='You got it! \ud83c\udf89';celebrate('You guessed the word: '+hw.toUpperCase())}
+  if([...hw].every(c=>hg.has(c))){hover=true;$('hmsg').textContent='You got it! \ud83c\udf89';win('You guessed the word: '+hw.toUpperCase(),'hang',hl,Math.max(3,Math.round((Date.now()-hT0)/1000)),hwr)}
   else if(hwr>=hmax){hover=true;$('hmsg').textContent='Out of lives! The word was '+hw.toUpperCase()}
   hRender()}
 function hGuess(ch){if(hover||hg.has(ch))return;hg.add(ch);if(!hw.includes(ch))hwr++;hCheck()}
@@ -485,7 +594,7 @@ function wLoad(){try{const s=JSON.parse(localStorage.getItem('kiwi-wordle'));if(
 function wFin(){const l=wg[wg.length-1];wdone=wg.length>=6||l===WA;
   $('wmsg').textContent=!wdone?'':l===WA?'Solved in '+wg.length+'/6! Next word in '+wLeft():'The word was '+WA.toUpperCase()+'. Next word in '+wLeft()}
 function wPress(k){if(wdone)return;$('wmsg').textContent='';
-  if(k==='Enter'){if(wc.length<5){$('wmsg').textContent='Not enough letters';return}wg.push(wc);wc='';wSave();wFin();if(wg[wg.length-1]===WA)celebrate('Wordle solved in '+wg.length+'/6')}
+  if(k==='Enter'){if(wc.length<5){$('wmsg').textContent='Not enough letters';return}wg.push(wc);wc='';wSave();wFin();if(wg[wg.length-1]===WA)win('Wordle solved in '+wg.length+'/6','word','Daily',0,wg.length-1)}
   else if(k==='Backspace')wc=wc.slice(0,-1);
   else if(wc.length<5)wc+=k;
   wRender()}
@@ -500,40 +609,72 @@ $('wkeys').onclick=e=>{const b=e.target.closest('button');if(b)wPress(b.dataset.
 document.addEventListener('keydown',e=>{if(game!=='word'||e.ctrlKey||e.metaKey||e.altKey)return;
   if(e.key==='Enter'||e.key==='Backspace')wPress(e.key);else if(/^[a-z]$/i.test(e.key))wPress(e.key.toLowerCase())});
 // ===== Meowdoku (one cat per row, column and colour; cats can't touch) =====
-const KL={Easy:5,Medium:7,Hard:8,Expert:9},KC=['#ffb3c7','#ffd9a0','#fff2a0','#c8f0a8','#9fe3d0','#a9d4ff','#c9b8ff','#f4b6f0','#d9d9d9'];
-let kl='Easy',kn,kreg,ksol,kst,kdone,kmist=0,kover=false;
+// Every puzzle is checked by a solver, so it has exactly ONE solution. Levels get harder by growing the board.
+const KL={Easy:5,Medium:7,Hard:8,Expert:9,Master:10,Insane:11,Nightmare:13},
+KC=['#ffb3c7','#ffd9a0','#fff2a0','#c8f0a8','#9fe3d0','#a9d4ff','#c9b8ff','#f4b6f0','#d9d9d9','#f4a38c','#d9bf94','#c5cf7a','#8edce6'];
+let kl='Easy',kn,kreg,ksol,kst,kdone=true,kmist=0,kover=false,kassist=0,kT0=0,kTok=0;
 const kAdj=(a,b)=>Math.abs((a/kn|0)-(b/kn|0))<=1&&Math.abs(a%kn-b%kn)<=1;
 const kNb=i=>{const r=i/kn|0,c=i%kn,o=[];if(r)o.push(i-kn);if(r<kn-1)o.push(i+kn);if(c)o.push(i-1);if(c<kn-1)o.push(i+1);return o};
+// finds up to lim placements: one cat per row, column and colour, and no two cats touching (diagonals too)
+function kSolve(reg,n,lim){
+  const N2=n*n,rowU=Array(n).fill(0),colU=Array(n).fill(0),regU=Array(n).fill(0),blocked=new Int16Array(N2),sols=[],placed=[];
+  const cellsOf=Array.from({length:n},()=>[]);for(let i=0;i<N2;i++)cellsOf[reg[i]].push(i);
+  const mark=(i,d)=>{const r=i/n|0,c=i%n;for(let a=Math.max(0,r-1);a<=Math.min(n-1,r+1);a++)for(let b=Math.max(0,c-1);b<=Math.min(n-1,c+1);b++)blocked[a*n+b]+=d};
+  (function go(){
+    if(sols.length>=lim)return;
+    if(placed.length===n){const cols=Array(n);placed.forEach(i=>cols[i/n|0]=i%n);sols.push(cols);return}
+    let best=-1,bc=null,bn=99;
+    for(let g=0;g<n&&bn>0;g++){if(regU[g])continue;const cs=[];
+      for(const i of cellsOf[g])if(!rowU[i/n|0]&&!colU[i%n]&&!blocked[i])cs.push(i);
+      if(cs.length<bn){bn=cs.length;best=g;bc=cs}}
+    if(bn===0)return;
+    for(const i of bc){const r=i/n|0,c=i%n;rowU[r]=1;colU[c]=1;regU[best]=1;mark(i,1);placed.push(i);
+      go();placed.pop();mark(i,-1);rowU[r]=0;colU[c]=0;regU[best]=0;if(sols.length>=lim)return}
+  })();
+  return sols}
 function kQueens(){const cols=[];
-  (function go(r){if(r===kn)return true;for(const c of shuffle([...Array(kn).keys()])){
-    if(cols.includes(c)||(r&&Math.abs(cols[r-1]-c)<2))continue;cols[r]=c;if(go(r+1))return true;cols.length=r}return false})(0);
+  (function go(r,cm){if(r===kn)return true;for(const c of shuffle([...Array(kn).keys()])){
+    if(cm>>c&1||(r&&Math.abs(cols[r-1]-c)<2))continue;cols[r]=c;if(go(r+1,cm|1<<c))return true}return false})(0,0);
   return cols}
 function kGrow(q){const reg=Array(kn*kn).fill(-1);q.forEach((c,r)=>reg[r*kn+c]=r);let left=kn*kn-kn;
-  while(left){const o=[];for(let i=0;i<kn*kn;i++)if(reg[i]>=0)for(const j of kNb(i))if(reg[j]<0)o.push([i,j]);
-    const[i,j]=o[Math.random()*o.length|0];reg[j]=reg[i];left--}return reg}
-function kCount(reg,lim=2){let n=0;const cols=[],used=new Set();
-  (function go(r){if(n>=lim)return;if(r===kn){n++;return}
-    for(let c=0;c<kn;c++){if(cols.includes(c)||(r&&Math.abs(cols[r-1]-c)<2))continue;const g=reg[r*kn+c];if(used.has(g))continue;
-      cols[r]=c;used.add(g);go(r+1);used.delete(g);cols.length=r}})(0);return n}
+  const front=[];for(let i=0;i<kn*kn;i++)if(reg[i]>=0)front.push(i);
+  while(left){const f=front[Math.random()*front.length|0],o=kNb(f).filter(j=>reg[j]<0);
+    if(!o.length){front.splice(front.indexOf(f),1);continue}
+    const j=o[Math.random()*o.length|0];reg[j]=reg[f];front.push(j);left--}
+  return reg}
 function kConn(reg,s,skip){const cells=[];reg.forEach((g,i)=>{if(g===s&&i!==skip)cells.push(i)});if(!cells.length)return false;
   const seen=new Set([cells[0]]),st=[cells[0]];while(st.length){const i=st.pop();for(const j of kNb(i))if(j!==skip&&reg[j]===s&&!seen.has(j)){seen.add(j);st.push(j)}}return seen.size===cells.length}
-function kTune(reg,q){const qs=new Set(q.map((c,r)=>r*kn+c));let cur=kCount(reg,40);
-  for(let t=0;t<500&&cur>1;t++){const i=Math.random()*kn*kn|0;if(qs.has(i))continue;
-    const o=kNb(i).filter(j=>reg[j]!==reg[i]);if(!o.length)continue;
-    const j=o[Math.random()*o.length|0],s=reg[i];if(!kConn(reg,s,i))continue;
-    reg[i]=reg[j];const c=kCount(reg,40);if(c<=cur)cur=c;else reg[i]=s}
-  return cur}
-function kNew(){kn=KL[kl];let best;
-  for(let t=0;t<60;t++){const q=kQueens(),reg=kGrow(q);best={q,reg};if(kTune(reg,q)===1)break}
-  ksol=best.q.map((c,r)=>r*kn+c);kreg=best.reg;kst=Array(kn*kn).fill(0);kdone=false;kmist=0;kover=false;$('kmsg').textContent='';kRender()}
+// grow coloured regions around a hidden answer, then keep fixing them until the solver finds no second answer
+function kMake(){
+  for(;;){
+    const q=kQueens(),reg=kGrow(q),qs=new Set(q.map((c,r)=>r*kn+c));
+    for(let it=0;it<400;it++){
+      const sols=kSolve(reg,kn,2);
+      if(sols.length===1)return{reg,sol:q.map((c,r)=>r*kn+c)};
+      const alt=sols.find(s=>s.some((c,r)=>c!==q[r])),cells=shuffle(alt.map((c,r)=>r*kn+c).filter(i=>!qs.has(i)));let moved=false;
+      for(const i of cells){for(const j of shuffle(kNb(i).filter(j=>reg[j]!==reg[i]))){const s=reg[i];if(!kConn(reg,s,i))continue;reg[i]=reg[j];moved=true;break}if(moved)break}
+      if(!moved)break}}}
+function kNew(){kn=KL[kl];kdone=true;const my=++kTok;$('kmsg').textContent=kn>9?'Making your puzzle…':'';
+  setTimeout(()=>{if(my!==kTok)return;const p=kMake();ksol=p.sol;kreg=p.reg;kst=Array(kn*kn).fill(0);
+    kdone=false;kmist=0;kassist=0;kover=false;kT0=Date.now();$('kmsg').textContent='';kRender()},20)}
 const CATIMG='<img class="cat" alt="cat" src="data:image/jpeg;base64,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">';
+// cats that break a rule: same row, column or colour as another cat, or touching one
+function kClash(){const c=[];kst.forEach((v,i)=>{if(v===2)c.push(i)});const bad=new Set();
+  for(let a=0;a<c.length;a++)for(let b=a+1;b<c.length;b++){const i=c[a],j=c[b];
+    if((i/kn|0)===(j/kn|0)||i%kn===j%kn||kreg[i]===kreg[j]||kAdj(i,j)){bad.add(i);bad.add(j)}}
+  return bad}
+function kInfo(){const t=Math.round((Date.now()-kT0)/1000);
+  return 'Cats '+kst.filter(v=>v===2).length+'/'+kn+' · Mistakes '+kmist+'/'+MAX+' · '+Math.floor(t/60)+':'+String(t%60).padStart(2,'0')}
 function kRender(){const g=$('kgrid');g.style.gridTemplateColumns='repeat('+kn+',1fr)';g.style.setProperty('--n',kn);
-  const cats=[],bad=new Set();kst.forEach((v,i)=>{if(v===2){cats.push(i);if(!ksol.includes(i))bad.add(i)}});
+  const cats=[];kst.forEach((v,i)=>{if(v===2)cats.push(i)});
+  const clash=kClash(),bad=new Set(clash);cats.forEach(i=>{if(!ksol.includes(i))bad.add(i)});
   g.innerHTML=kreg.map((rg,i)=>{const r=i/kn|0,c=i%kn;
     const s=[r&&kreg[i-kn]===rg,c<kn-1&&kreg[i+1]===rg,r<kn-1&&kreg[i+kn]===rg,c&&kreg[i-1]===rg];
     return '<button class="kc'+(bad.has(i)?' bad':'')+'" data-i="'+i+'" style="background:'+KC[rg]+';border-style:solid;border-width:'+s.map(x=>x?'1px':'3px').join(' ')+';border-color:'+s.map(x=>x?'rgba(58,21,40,.25)':'#3a1528').join(' ')+'">'+(kst[i]===2?CATIMG:kst[i]===1?'\u00d7':'')+'</button>'}).join('');
-  $('kinfo').textContent='Cats '+cats.length+'/'+kn+' · Mistakes '+kmist+'/'+MAX;
-  if(!kdone&&!kover&&cats.length===kn&&!bad.size){kdone=true;$('kmsg').textContent='Solved! \ud83d\udc31';celebrate('Meowdoku solved!')}}
+  $('kinfo').textContent=kInfo();
+  if(!kdone&&!kover&&cats.length===kn&&!bad.size){kdone=true;$('kmsg').textContent='Solved! \ud83d\udc31';
+    win('Meowdoku solved!','meow',kl,Math.round((Date.now()-kT0)/1000),kmist+kassist)}
+  else if(!kdone&&!kover)$('kmsg').textContent=clash.size?'Two cats clash: same row, column, colour, or touching.':''}
 function kTap(i){kst[i]=(kst[i]+1)%3;
   if(kst[i]===2&&!ksol.includes(i)){kmist++;
     if(kmist>=MAX){kover=true;kdone=true;kst=Array(kn*kn).fill(0);ksol.forEach(j=>{kst[j]=2});$('kmsg').textContent='Game over: '+MAX+' wrong guesses. Here’s the answer. Press New puzzle to try again.'}}
@@ -553,11 +694,12 @@ document.addEventListener('pointerup',e=>{if(!kd)return;const d=kd;kd=null;if(d.
   if(kCell(e.clientX,e.clientY)===d.i0)kTap(d.i0)});
 document.addEventListener('pointercancel',()=>{kd=null});
 $('kgrid').onclick=e=>{if(e.detail!==0||kdone)return;const b=e.target.closest('.kc');if(!b)return;const i=+b.dataset.i;kTap(i)};
-$('khint').onclick=()=>{if(kdone)return;const m=ksol.filter(i=>kst[i]!==2);if(!m.length)return;kst[m[Math.random()*m.length|0]]=2;kRender()};
+$('khint').onclick=()=>{if(kdone||!ksol)return;const m=ksol.filter(i=>kst[i]!==2);if(!m.length)return;kassist++;kst[m[Math.random()*m.length|0]]=2;kRender()};
 $('kclear').onclick=()=>{if(kover)return;kst.fill(0);kdone=false;$('kmsg').textContent='';kRender()};
 $('knew').onclick=kNew;
 lv('klevels',KL,()=>kl,l=>{kl=l;kNew()});
 wLoad();wRender();kNew();
+setInterval(()=>{if(game==='meow'&&!kdone&&kst)$('kinfo').textContent=kInfo()},1000);
 hNew();
 msNew();sNew();
 syncLevels();newGame();showGame('home');

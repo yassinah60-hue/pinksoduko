@@ -837,5 +837,52 @@ how.innerHTML=how.innerHTML.replace('Hangman 1.','Hangman 3 (the first is a free
 hRender();
 })();
 </script>
+  <style>
+#infobtn{display:block;margin:0 auto 12px;padding:8px 16px;border-radius:999px;border:2px solid var(--line);background:var(--panel);color:var(--ink);font:800 .95rem Nunito,sans-serif;cursor:pointer}
+#info{width:min(92vw,420px);max-height:80vh;overflow:auto;border:3px solid var(--accent);border-radius:24px;padding:20px;background:var(--panel);color:var(--ink)}
+#info::backdrop{background:rgba(60,10,35,.6)}
+#info h3{color:var(--accent);margin:12px 0 4px}
+#info p{margin:0;line-height:1.5}
+#info button{display:block;margin:16px auto 0;padding:10px 26px;border:0;border-radius:999px;background:var(--accent);color:var(--accent-ink);font:800 1rem Nunito,sans-serif;cursor:pointer}
+</style>
+<dialog id="info" aria-label="How to play"><div id="infotext"></div><form method="dialog"><button>Got it</button></form></dialog>
+<script>
+(()=>{
+const RULES={
+sudoku:['🔢 Sudoku','Fill the grid so every row, column and box has each number once. The 16×16 board uses 1–9 and A–G. Tap a cell, then a number. Notes lets you pencil in guesses, and Tidy clears them for you. 3 mistakes and the game is over. 3 hints.'],
+mine:['💣 Minesweeper','Open every square that has no mine. A number shows how many mines touch that square. Right-click or use Flag mode to mark mines. Your first tap is always safe. Tap an opened number with all its flags placed to open the squares around it.'],
+solit:['🃏 Solitaire','Move all cards to the four top piles, by suit, from Ace to King. In the columns, stack cards downwards in alternating colours. Only a King can fill an empty column. Easy draws 1 card with unlimited redeals, Medium draws 1 with 3 passes, Hard draws 3 with unlimited redeals, Expert draws 3 with 3 passes.'],
+hang:['🔤 Hangman','Guess the hidden word one letter at a time. Each wrong letter costs a life: you get 8 on Easy, 7 on Medium, 6 on Hard and 5 on Expert. You have 3 hints: a free clue, then 2 letters that cost 1 life each.'],
+word:['🟩 Wordle','Find the 5-letter word in 6 guesses. Green means right letter, right spot. Yellow means the letter is in the word but elsewhere. Grey means no more of that letter. There is one new word a day.'],
+meow:['🐱 Meowdoku','Place one cat in every row, column and colour. Cats can’t touch, not even diagonally. Tap once for ×, again for a cat. Drag to mark many squares. 3 wrong cats and the game is over. 2 hints.']};
+const b=document.createElement('button');b.id='infobtn';b.textContent='ⓘ How to play';
+document.querySelector('h1').after(b);
+b.onclick=()=>{
+  const list=RULES[game]?[RULES[game]]:Object.values(RULES);
+  $('infotext').innerHTML=list.map(([t,p])=>'<h3>'+t+'</h3><p>'+p+'</p>').join('');
+  $('info').showModal()};
+document.querySelector('.how').innerHTML=`<summary>How points work</summary>
+<p>Sign in to earn points. Win with no mistakes or letter hints for <b>+25%</b> (Wordle: only in 2 guesses or fewer).</p>
+<p><b>Winning</b></p>
+<ul>
+<li><b>Sudoku 9×9</b>: Easy 10, Medium 20, Hard 35, Expert 55, Master 80, Insane 110</li>
+<li><b>Sudoku 16×16</b>: Easy 30, Medium 50, Hard 80, Expert 120, Master 170, Insane 230</li>
+<li><b>Minesweeper</b>: Easy 10, Medium 30, Hard 60, Expert 100</li>
+<li><b>Solitaire</b>: Easy 10, Medium 25, Hard 40, Expert 70</li>
+<li><b>Hangman</b>: Easy 15, Medium 25, Hard 40, Expert 60</li>
+<li><b>Wordle</b>: 15, once a day</li>
+<li><b>Meowdoku</b>: Easy 10, Medium 25, Hard 45, Expert 70, Master 100, Insane 140, Nightmare 190</li>
+</ul>
+<p><b>Losing</b> (your total never goes below 0)</p>
+<ul>
+<li><b>Sudoku 9×9</b>: 2, 3, 5, 7, 9, 12</li>
+<li><b>Sudoku 16×16</b>: 4, 6, 9, 12, 15, 20</li>
+<li><b>Minesweeper</b>: 2, 4, 7, 10</li>
+<li><b>Hangman</b>: 1, 2, 3, 5</li>
+<li><b>Meowdoku</b>: 1, 3, 5, 7, 9, 12, 15</li>
+<li><b>Wordle</b>: 2. <b>Solitaire</b>: none</li>
+</ul>`;
+})();
+</script>
 </body>
 </html>

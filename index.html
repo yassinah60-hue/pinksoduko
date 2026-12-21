@@ -2,8 +2,8 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>Pink Sudoku</title>
-<meta name="claude:search" content="A pink Sudoku puzzle game. Pick Easy, Medium, Hard or Expert and every new game generates a fresh random board with a single solution. Includes a number pad, notes, hints, mistake checking and a timer. Looks soft and pink, works on phones and desktops.">
+<title>Kiwi</title>
+<meta name="claude:search" content="Kiwi is a pink collection of classic games: Sudoku (9x9 and 16x16), Minesweeper and Klondike Solitaire. Every game has difficulty levels and a fresh random board each time. Works on phones and desktops.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -66,11 +66,54 @@ button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
 .zoomrow input{flex:1;accent-color:var(--accent)}
 @media (max-width:699px){.zoomrow{display:none!important}}
 #msg{min-height:1.5em;text-align:center;margin-top:10px;font-weight:800;color:var(--accent)}
+.sub{text-align:center;color:var(--soft);font-weight:800;margin:0 0 14px}
+.home{display:grid;gap:12px}
+.home button{display:flex;flex-direction:column;gap:4px;text-align:left;padding:18px 20px;border-radius:20px;border:2px solid var(--line);background:var(--panel);color:var(--ink);font:800 1.4rem Nunito,sans-serif;cursor:pointer;transition:transform .15s,border-color .15s}
+.home button:hover{transform:translateY(-2px);border-color:var(--accent)}
+.home span{font-size:.9rem;color:var(--soft);font-weight:600}
+#tab{position:absolute;left:10px;top:calc(10px + env(safe-area-inset-top,0px));z-index:20;padding:9px 14px;border:0;border-radius:999px;background:var(--accent);color:var(--accent-ink);font:800 .95rem Nunito,sans-serif;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.18)}
+#scrim{position:fixed;inset:0;background:rgba(60,10,35,.45);opacity:0;pointer-events:none;transition:opacity .3s;z-index:30}
+body.menu #scrim{opacity:1;pointer-events:auto}
+#drawer{position:fixed;top:0;bottom:0;left:0;width:min(280px,80vw);background:var(--panel);z-index:40;transform:translateX(-102%);visibility:hidden;transition:transform .35s cubic-bezier(.2,.8,.2,1),visibility 0s .35s;padding:calc(20px + env(safe-area-inset-top,0px)) 14px 20px;display:flex;flex-direction:column;gap:8px;box-shadow:4px 0 24px rgba(0,0,0,.25)}
+body.menu #drawer{transform:none;visibility:visible;transition:transform .35s cubic-bezier(.2,.8,.2,1)}
+#drawer h2{font-family:"Bagel Fat One",Nunito,sans-serif;font-weight:400;color:var(--accent);margin:0 0 8px;font-size:1.6rem}
+#drawer button{text-align:left;padding:14px 16px;border-radius:14px;border:2px solid var(--line);background:var(--bg);color:var(--ink);font:800 1.05rem Nunito,sans-serif;cursor:pointer}
+#drawer button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+@media (prefers-reduced-motion:reduce){#drawer,#scrim,#tab{transition:none}}
+.levels.four{grid-template-columns:repeat(4,1fr)}
+#mmsg,#smsg{min-height:1.5em;text-align:center;margin-top:10px;font-weight:800;color:var(--accent)}
+.mwrap{overflow-x:auto;border-radius:12px}
+#mgrid{display:grid;gap:2px}
+.mc{aspect-ratio:1;border:0;border-radius:5px;background:var(--accent);color:var(--ink);font:800 clamp(.8rem,2.5vw,1.1rem) Nunito,sans-serif;padding:0;cursor:pointer;min-width:0}
+.mc{display:grid;place-items:center}
+.fl{width:82%;height:82%;display:block}
+.mc.o{background:var(--panel)}
+.mc.x{background:var(--badbg)}
+#solit{display:grid;grid-template-columns:repeat(7,1fr);gap:10px 6px}
+.card{aspect-ratio:5/7;border-radius:8px;background:var(--panel);border:1.5px solid var(--thick);color:var(--ink);font:800 clamp(.7rem,3.4vw,1.15rem) Nunito,sans-serif;padding:3px 4px;line-height:1;cursor:pointer;position:relative;overflow:hidden}
+.card.red{color:var(--bad)}
+.card.down{background:repeating-linear-gradient(45deg,var(--accent) 0 6px,var(--thick) 6px 12px)}
+.card.sel{box-shadow:0 0 0 3px var(--accent);z-index:1}
+.slot{aspect-ratio:5/7;border-radius:8px;box-shadow:inset 0 0 0 2px var(--line);display:flex;align-items:center;justify-content:center;cursor:pointer;color:var(--soft);font-size:1.6rem}
+.slot .card{width:100%;height:100%;aspect-ratio:auto}
+.col{min-width:0}
+#solit{user-select:none;-webkit-user-select:none}
+#solit .card{touch-action:none}
+#ghost{position:fixed;z-index:50;pointer-events:none;opacity:.95;filter:drop-shadow(0 8px 10px rgba(0,0,0,.3))}
 </style>
 </head>
 <body>
 <main>
-  <h1>Pink Sudoku</h1>
+  <h1>Kiwi</h1>
+  <section id="g-home">
+    <p class="sub">Pick a game</p>
+    <div class="home">
+      <button data-g="sudoku">🔢 Sudoku<span>9×9 and 16×16 · 6 levels</span></button>
+      <button data-g="mine">💣 Minesweeper<span>4 levels · right-click to flag</span></button>
+      <button data-g="solit">🃏 Solitaire<span>Klondike · 4 levels</span></button>
+    </div>
+  </section>
+  <section id="g-sudoku" hidden>
   <div class="levels sizes" id="sizes"></div>
   <div class="levels" id="levels"></div>
   <div class="bar"><span id="lvl"></span><span id="mist"></span><span id="time">0:00</span></div>
@@ -87,7 +130,31 @@ button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
     <button id="restart" class="new">New game</button>
   </div>
   <div id="msg" role="status"></div>
+  </section>
+  <section id="g-mine" hidden>
+    <div class="levels four" id="mlevels"></div>
+    <div class="bar"><span id="mleft"></span><span id="mtime">0</span></div>
+    <div class="mwrap"><div id="mgrid"></div></div>
+    <div class="tools"><button id="mflag" aria-pressed="false">Flag mode</button><button id="mnew" class="new">New game</button></div>
+    <div id="mmsg" role="status"></div>
+  </section>
+  <section id="g-solit" hidden>
+    <div class="levels four" id="slevels"></div>
+    <div class="bar"><span id="sinfo"></span><span id="smv"></span></div>
+    <div id="solit"></div>
+    <div class="tools"><button id="snew" class="new">New game</button></div>
+    <div id="smsg" role="status"></div>
+  </section>
 </main>
+<div id="scrim"></div>
+<aside id="drawer" aria-label="Games">
+  <h2>Kiwi games</h2>
+  <button data-g="home" aria-pressed="true">🏠 Home</button>
+  <button data-g="sudoku" aria-pressed="false">🔢 Sudoku</button>
+  <button data-g="mine" aria-pressed="false">💣 Minesweeper</button>
+  <button data-g="solit" aria-pressed="false">🃏 Solitaire</button>
+</aside>
+<button id="tab" aria-label="Open games menu">☰ Games</button>
 <script>
 const LEVELS={Easy:[36,100],Medium:[46,115],Hard:[52,128],Expert:[56,140],Master:[58,150],Insane:[62,160]}; // cells removed: [9x9, 16x16]
 const MAX=3; // max mistakes before game over
@@ -194,6 +261,7 @@ $('restart').onclick=newGame;$('erase').onclick=erase;$('hint').onclick=hint;
 $('notes').onclick=()=>{noteMode=!noteMode;$('notes').setAttribute('aria-pressed',noteMode);$('notes').textContent=noteMode?'Notes ON':'Notes'};
 $('tidy').onclick=()=>{tidy=!tidy;$('tidy').setAttribute('aria-pressed',tidy);$('tidy').textContent=tidy?'Tidy ON':'Tidy'};
 document.addEventListener('keydown',e=>{
+  if(game!=='sudoku')return;
   const k=e.key;
   if(k.length===1&&/[1-9a-g]/i.test(k)){const v=parseInt(k,17);if(v<=N)place(v)}
   else if(k==='Backspace'||k==='Delete'||k==='0')erase();
@@ -202,7 +270,113 @@ document.addEventListener('keydown',e=>{
     const d={ArrowLeft:-1,ArrowRight:1,ArrowUp:-N,ArrowDown:N}[k];const t=sel+d;
     if(t>=0&&t<N*N&&!(d===-1&&sel%N===0)&&!(d===1&&sel%N===N-1)){sel=t;render();document.querySelectorAll('.c')[sel].focus()}}});
 $('zoom').oninput=e=>{zoomW=+e.target.value;document.querySelector('main').style.maxWidth=N===16?'min(100%,'+zoomW+'px)':'460px'};
-syncLevels();newGame();
+// ===== Navigation =====
+let game='home',sStarted=0;
+function showGame(g){game=g;['home','sudoku','mine','solit'].forEach(x=>$('g-'+x).hidden=x!==g);
+  document.querySelectorAll('#drawer button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.g===g));
+  document.body.classList.remove('menu');window.scrollTo(0,0);
+  if(g==='sudoku'){if(!sStarted){sStarted=1;secs=0}render()}else document.querySelector('main').style.maxWidth=g==='mine'?'640px':g==='solit'?'560px':'460px'}
+document.querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>showGame(b.dataset.g));
+$('tab').onclick=()=>document.body.classList.add('menu');
+$('scrim').onclick=()=>document.body.classList.remove('menu');
+document.addEventListener('keydown',e=>{if(e.key==='Escape')document.body.classList.remove('menu')});
+function lv(id,L,cur,set){const box=$(id);const paint=()=>box.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.l===cur()));
+  Object.keys(L).forEach(l=>{const b=document.createElement('button');b.textContent=l;b.dataset.l=l;b.onclick=()=>{set(l);paint()};box.appendChild(b)});paint()}
+// ===== Minesweeper =====
+const MS={Easy:[9,9,10],Medium:[16,16,40],Hard:[16,24,70],Expert:[16,30,99]},MC=['','#2563eb','#15803d','#dc2626','#7c3aed','#b45309','#0891b2','#db2777','#6b7280'];
+let ml='Easy',mR,mC,mM,mb,mflag=false,mover,mstart,mtimer,msecs;
+const msNb=i=>{const r=i/mC|0,c=i%mC,o=[];for(let a=-1;a<=1;a++)for(let b=-1;b<=1;b++){const y=r+a,x=c+b;if((a||b)&&y>=0&&y<mR&&x>=0&&x<mC)o.push(y*mC+x)}return o};
+function msNew(){[mR,mC,mM]=MS[ml];mb=Array.from({length:mR*mC},()=>({m:0,o:0,f:0,n:0,x:0}));mover=mstart=false;msecs=0;clearInterval(mtimer);$('mmsg').textContent='';msRender()}
+function msOpen(i){if(mover)return;const c=mb[i];
+  if(c.o){if(c.n&&msNb(i).filter(j=>mb[j].f).length===c.n)msNb(i).forEach(msOpen);return}
+  if(c.f)return;
+  if(!mstart){mstart=true;const ban=new Set([i,...msNb(i)]);
+    shuffle([...Array(mR*mC).keys()].filter(j=>!ban.has(j))).slice(0,mM).forEach(j=>mb[j].m=1);
+    mb.forEach((d,j)=>d.n=msNb(j).filter(k=>mb[k].m).length);
+    mtimer=setInterval(()=>{msecs++;$('mtime').textContent=msecs},1000)}
+  const st=[i];while(st.length){const j=st.pop(),d=mb[j];if(d.o||d.f)continue;d.o=1;if(!d.n&&!d.m)msNb(j).forEach(k=>st.push(k))}
+  if(c.m){c.x=1;mover=true;clearInterval(mtimer);mb.forEach(d=>{if(d.m)d.o=1});$('mmsg').textContent='Boom! Game over.'}
+  else if(mb.every(d=>d.m||d.o)){mover=true;clearInterval(mtimer);mb.forEach(d=>{if(d.m)d.f=1});$('mmsg').textContent='Cleared in '+msecs+'s!'}
+  msRender()}
+function msFlag(i){const c=mb[i];if(mover||c.o)return;c.f^=1;msRender()}
+const FLAG='<svg class="fl" viewBox="0 0 24 24" aria-label="flag"><rect x="5.4" y="4" width="0.9" height="15.6" rx=".3" fill="#7a4a22"/><path d="M6.3 4.8C9 6.2 12 5 14.5 4S17 3.8 18.2 4.7V13C16 12 14 11.8 12 12.6S8 13.8 6.3 13.1Z" fill="#e6288a"/></svg>';
+function msRender(){const g=$('mgrid');g.style.gridTemplateColumns='repeat('+mC+',minmax(26px,1fr))';
+  g.innerHTML=mb.map((c,i)=>'<button class="mc'+(c.o?' o':'')+(c.x?' x':'')+'" data-i="'+i+'"'+(c.o&&c.n&&!c.m?' style="color:'+MC[c.n]+'"':'')+'>'+(c.f&&!c.o?FLAG:c.o?(c.m?'💣':c.n||''):'')+'</button>').join('');
+  $('mleft').textContent='Mines '+(mM-mb.filter(c=>c.f).length);$('mtime').textContent=msecs}
+$('mgrid').onclick=e=>{const b=e.target.closest('.mc');if(b){const i=+b.dataset.i;mflag?msFlag(i):msOpen(i)}};
+$('mgrid').oncontextmenu=e=>e.preventDefault();
+$('mgrid').onmousedown=e=>{if(e.button===2){e.preventDefault();const b=e.target.closest('.mc');if(b)msFlag(+b.dataset.i)}};
+$('mflag').onclick=()=>{mflag=!mflag;$('mflag').setAttribute('aria-pressed',mflag);$('mflag').textContent=mflag?'Flag mode ON':'Flag mode'};
+$('mnew').onclick=msNew;
+lv('mlevels',MS,()=>ml,l=>{ml=l;msNew()});
+// ===== Solitaire (Klondike) =====
+const SL={Easy:[1,99],Medium:[1,3],Hard:[3,99],Expert:[3,3]},RK=['','A','2','3','4','5','6','7','8','9','10','J','Q','K'],SU='♠♥♦♣';
+let sl='Easy',sk,wa,fd,tb,sc,spass,smv,sdone;
+const isRed=c=>c.s===1||c.s===2;
+function sNew(){const d=[];for(let s=0;s<4;s++)for(let r=1;r<=13;r++)d.push({s,r,u:0});shuffle(d);
+  tb=[];for(let c=0;c<7;c++){tb.push(d.splice(0,c+1));tb[c][c].u=1}
+  sk=d;wa=[];fd=[[],[],[],[]];sc=null;spass=0;smv=0;sdone=false;$('smsg').textContent='';sRender()}
+const sGet=()=>!sc?[]:sc.f==='w'?wa.slice(-1):tb[sc.c].slice(sc.i);
+const sRem=()=>{sc.f==='w'?wa.pop():tb[sc.c].splice(sc.i)};
+function sAfter(){sc=null;smv++;tb.forEach(c=>{if(c.length)c[c.length-1].u=1});
+  if(fd.every(f=>f.length===13)){sdone=true;$('smsg').textContent='You won in '+smv+' moves!'}}
+function sFound(only){const cs=sGet();if(cs.length!==1)return false;const k=cs[0];
+  for(let f=0;f<4;f++){if(only!==undefined&&f!==only)continue;const t=fd[f][fd[f].length-1];
+    if(t?(t.s===k.s&&t.r===k.r-1):k.r===1){sRem();fd[f].push(k);sAfter();return true}}return false}
+function sTab(c){const cs=sGet();if(!cs.length||(sc.f==='t'&&sc.c===c))return false;const t=tb[c][tb[c].length-1],k=cs[0];
+  if(t?(t.u&&isRed(t)!==isRed(k)&&t.r===k.r+1):k.r===13){sRem();tb[c].push(...cs);sAfter();return true}return false}
+function sStock(){sc=null;const[dr,ps]=SL[sl];
+  if(sk.length){for(let n=0;n<dr&&sk.length;n++){const k=sk.pop();k.u=1;wa.push(k)}}
+  else if(wa.length){if(spass+1>=ps){$('smsg').textContent='No more redeals!';return}
+    sk=wa.reverse();sk.forEach(k=>k.u=0);wa=[];spass++}
+  sRender()}
+const cardH=(c,z,st,sel)=>c.u?'<div class="card'+(isRed(c)?' red':'')+(sel?' sel':'')+'" data-z="'+z+'" style="'+st+'">'+RK[c.r]+SU[c.s]+'</div>':'<div class="card down" data-z="'+z+'" style="'+st+'"></div>';
+function sRender(){const[dr,ps]=SL[sl];
+  let h='<div class="slot" data-z="s">'+(sk.length?'<div class="card down"></div>':'↻')+'</div><div class="slot" style="box-shadow:none">'+(wa.length?cardH(wa[wa.length-1],'w','',sc&&sc.f==='w'):'')+'</div><div></div>';
+  for(let f=0;f<4;f++)h+='<div class="slot" data-z="f'+f+'">'+(fd[f].length?cardH(fd[f][fd[f].length-1],'f'+f,''):'')+'</div>';
+  for(let c=0;c<7;c++){h+='<div class="col" data-z="t'+c+'">';
+    if(!tb[c].length)h+='<div class="slot"></div>';
+    tb[c].forEach((k,i)=>{h+=cardH(k,'t'+c+'-'+i,i?'margin-top:'+(tb[c][i-1].u?'-108%':'-120%'):'',sc&&sc.f==='t'&&sc.c===c&&i>=sc.i)});
+    h+='</div>'}
+  $('solit').innerHTML=h;
+  $('sinfo').textContent='Draw '+dr+(ps>50?', unlimited redeals':', '+ps+' passes');$('smv').textContent='Moves '+smv}
+$('solit').onclick=e=>{if(sdone||sSup)return;$('smsg').textContent='';const el=e.target.closest('[data-z]');if(!el)return;const z=el.dataset.z;
+  if(z==='s')return sStock();
+  if(z==='w'){if(wa.length){if(sc&&sc.f==='w'){if(!sFound())sc=null}else sc={f:'w'}}}
+  else if(z[0]==='f'){if(sc)sFound(+z[1])}
+  else{const c=+z[1],i=z.length>2?+z.slice(3):-1;
+    if(!(sc&&sTab(c))){if(i>=0&&tb[c][i].u){if(sc&&sc.f==='t'&&sc.c===c&&sc.i===i){if(!sFound())sc=null}else sc={f:'t',c,i}}else sc=null}}
+  sRender()};
+// drag and drop
+let dg=null,sSup=0;
+$('solit').onpointerdown=e=>{if(sdone||e.button)return;const el=e.target.closest('[data-z]');if(!el)return;const z=el.dataset.z;
+  if(z==='s'||z[0]==='f')return;let s;
+  if(z==='w'){if(!wa.length)return;s={f:'w'}}
+  else{const c=+z[1],i=z.length>2?+z.slice(3):-1;if(i<0||!tb[c][i].u)return;s={f:'t',c,i}}
+  dg={s,el,x:e.clientX,y:e.clientY,on:false}};
+document.addEventListener('pointermove',e=>{if(!dg)return;
+  if(!dg.on){if(Math.hypot(e.clientX-dg.x,e.clientY-dg.y)<6)return;
+    dg.on=true;sc=dg.s;const cs=sGet(),r=dg.el.getBoundingClientRect();dg.dx=dg.x-r.left;dg.dy=dg.y-r.top;
+    const g=document.createElement('div');g.id='ghost';g.style.width=r.width+'px';
+    g.innerHTML=cs.map((k,i)=>cardH(k,'',i?'margin-top:-'+(r.width*1.08)+'px':'',0)).join('');document.body.appendChild(g);
+    document.querySelectorAll('#solit [data-z]').forEach(n=>{const z=n.dataset.z;
+      if((dg.s.f==='w'&&z==='w')||(dg.s.f==='t'&&z.startsWith('t'+dg.s.c+'-')&&+z.slice(3)>=dg.s.i))n.style.opacity='.3'})}
+  const gh=$('ghost');if(gh){gh.style.left=(e.clientX-dg.dx)+'px';gh.style.top=(e.clientY-dg.dy)+'px'}});
+function dragEnd(e,drop){if(!dg)return;const d=dg;dg=null;if(!d.on)return;
+  const gh=$('ghost');if(gh)gh.remove();sSup=1;setTimeout(()=>sSup=0,60);
+  let ok=false;
+  if(drop){const t=document.elementFromPoint(e.clientX,e.clientY),el=t&&t.closest('#solit [data-z]');
+    if(el){const z=el.dataset.z;if(z[0]==='f')ok=sFound(+z[1]);else if(z[0]==='t')ok=sTab(+z[1])}
+    else{const cols=[...document.querySelectorAll('#solit .col')];
+      const c=cols.findIndex(n=>{const r=n.getBoundingClientRect();return e.clientX>=r.left&&e.clientX<=r.right&&e.clientY>=r.top});
+      if(c>=0)ok=sTab(c)}}
+  if(!ok)sc=null;sRender()}
+document.addEventListener('pointerup',e=>dragEnd(e,true));
+document.addEventListener('pointercancel',e=>dragEnd(e,false));
+$('snew').onclick=sNew;
+lv('slevels',SL,()=>sl,l=>{sl=l;sNew()});
+msNew();sNew();
+syncLevels();newGame();showGame('home');
 </script>
 </body>
 </html>

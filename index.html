@@ -795,5 +795,29 @@ label('hint',hintsUsed,HINTS.sudoku);label('khint',0,HINTS.meow);label('hhint',0
 document.querySelector('.how').insertAdjacentHTML('beforeend','<p><b>Losing</b> costs a few points (about a fifth of a win; Wordle 2). Your total never goes below 0. Solitaire has no penalty.</p><p><b>Hints per game</b>: Sudoku 3, Meowdoku 2, Hangman 1.</p>');
 })();
 </script>
+  <script>
+(()=>{
+const CLUES={
+lemon:'Food: a sour yellow fruit',pink:'Colour: like a flamingo',apple:'Food: a crunchy fruit from a tree',bread:'Food: baked in loaves',cloud:'Sky: white and fluffy',tiger:'Animal: a striped big cat',beach:'Place: sand by the sea',music:'Art: you listen to it',happy:'Feeling: full of joy',river:'Nature: water flowing to the sea',smile:'Face: you do it when pleased',ocean:'Nature: huge and salty',pizza:'Food: round with toppings',plant:'Nature: it grows in soil',green:'Colour: like grass',dance:'Activity: moving to a beat',horse:'Animal: you can ride it',candy:'Food: a sugary treat',chair:'Furniture: you sit on it',water:'Drink: clear with no taste',house:'Place: you live in it',mouse:'Animal: small and loves cheese',train:'Transport: runs on rails',sweet:'Taste: like sugar',heart:'Body: it pumps blood',
+kitchen:'Place: where you cook',rainbow:'Sky: colours after rain',balloon:'Party: filled with air',giraffe:'Animal: very long neck',penguin:'Animal: a bird that swims but cannot fly',blanket:'Home: keeps you warm in bed',chicken:'Animal: it lays eggs',monster:'Story: a scary creature',popcorn:'Food: a cinema snack',library:'Place: borrow books here',journey:'Travel: going from one place to another',volcano:'Nature: it erupts lava',diamond:'Treasure: a very hard gem',sunrise:'Sky: the start of the day',pumpkin:'Food: big, orange and round',cookies:'Food: small baked treats',dolphin:'Animal: a clever sea mammal',
+chocolate:'Food: made from cocoa',adventure:'Story: an exciting experience',butterfly:'Animal: an insect with colourful wings',telephone:'Object: you call people with it',dinosaur:'Animal: lived millions of years ago',mountain:'Nature: very tall land',umbrella:'Object: keeps the rain off',hamburger:'Food: a patty in a bun',astronaut:'Job: travels to space',crocodile:'Animal: a reptile with big jaws',pineapple:'Food: spiky tropical fruit',fireworks:'Party: bright bangs in the sky',waterfall:'Nature: a river dropping off a cliff',notebook:'School: you write in it',
+refrigerator:'Home: keeps food cold',imagination:'Mind: how you picture made-up things',extraordinary:'Describing word: far from normal',kaleidoscope:'Toy: a tube of changing patterns',thunderstorm:'Weather: loud with lightning',trampoline:'Toy: you bounce on it',encyclopedia:'Book: facts about everything',strawberries:'Food: red fruits with tiny seeds',marshmallow:'Food: soft, fluffy and toasted on fires',caterpillar:'Animal: it grows wings later',butterscotch:'Food: a flavour of brown sugar and butter',constellation:'Sky: a pattern of stars',chrysanthemum:'Nature: a flower with many petals',skateboarding:'Sport: tricks on wheels',photographer:'Job: takes pictures'};
+const box=document.createElement('div');box.id='hclue';box.setAttribute('role','status');
+box.style.cssText='text-align:center;font-weight:800;color:var(--soft);margin-bottom:10px';
+$('hword').after(box);
+let n=0,round=null;
+const prev=hRender;
+hRender=function(){prev();
+  if(round!==hg){round=hg;n=0}
+  box.textContent=n?CLUES[hw]:'';
+  const b=$('hhint');
+  b.textContent=n?'Letter hint ('+(3-n)+' left, -1 life)':'Free clue (3 hints left)';
+  b.disabled=hover||n>=3};
+$('hhint').onclick=()=>{if(hover||n>=3)return;n++;if(n===1)hRender();else hHint()};
+const how=document.querySelector('.how');
+how.innerHTML=how.innerHTML.replace('Hangman 1.','Hangman 3 (the first is a free clue).');
+hRender();
+})();
+</script>
 </body>
 </html>

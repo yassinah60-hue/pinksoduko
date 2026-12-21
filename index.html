@@ -50,11 +50,21 @@ h1{font-family:"Bagel Fat One",Nunito,sans-serif;font-weight:400;font-size:2.4re
 .pad{display:grid;grid-template-columns:repeat(9,1fr);gap:5px;margin-top:12px}
 .pad button{aspect-ratio:3/4;border-radius:10px;border:2px solid var(--line);background:var(--panel);color:var(--ink);font:800 1.3rem Nunito,sans-serif;cursor:pointer;padding:0}
 .pad button:disabled{opacity:.3;cursor:default}
+@media (min-width:700px){
+  .play.side{display:flex;gap:12px;align-items:stretch}
+  .play.side #board{flex:1;min-width:0}
+  .play.side .pad{width:130px;margin-top:0;grid-template-columns:repeat(2,1fr)!important;grid-template-rows:repeat(8,1fr);flex:none}
+  .play.side .pad button{aspect-ratio:auto}
+}
 .tools{display:flex;gap:6px;margin-top:10px}
 .tools button{flex:1;padding:10px 4px;border-radius:12px;border:2px solid var(--line);background:var(--panel);color:var(--ink);font:inherit;font-weight:800;cursor:pointer}
 .tools button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
 .tools .new{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
 button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.zoomrow{display:flex;align-items:center;gap:10px;margin:0 4px 8px;color:var(--soft);font-weight:800}
+.zoomrow[hidden]{display:none}
+.zoomrow input{flex:1;accent-color:var(--accent)}
+@media (max-width:699px){.zoomrow{display:none!important}}
 #msg{min-height:1.5em;text-align:center;margin-top:10px;font-weight:800;color:var(--accent)}
 </style>
 </head>
@@ -64,8 +74,11 @@ button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
   <div class="levels sizes" id="sizes"></div>
   <div class="levels" id="levels"></div>
   <div class="bar"><span id="lvl"></span><span id="mist"></span><span id="time">0:00</span></div>
-  <div id="board" role="grid" aria-label="Sudoku board"></div>
-  <div class="pad" id="pad"></div>
+  <label class="zoomrow" id="zoomrow" hidden>Size <input type="range" id="zoom" min="700" max="1600" value="1100" step="20" aria-label="Board size"></label>
+  <div class="play" id="play">
+    <div id="board" role="grid" aria-label="Sudoku board"></div>
+    <div class="pad" id="pad"></div>
+  </div>
   <div class="tools">
     <button id="notes" aria-pressed="false">Notes</button>
     <button id="tidy" aria-pressed="false" title="When on, placing a correct number removes that number's notes from its row, column and box">Tidy</button>
@@ -79,7 +92,7 @@ button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
 const LEVELS={Easy:[36,100],Medium:[46,115],Hard:[52,128],Expert:[56,140],Master:[58,150],Insane:[62,160]}; // cells removed: [9x9, 16x16]
 const MAX=3; // max mistakes before game over
 const CAP=25000; // search limit when checking a puzzle has one solution
-let level='Easy',size=9,N=9,B=3,sol,puz,cur,notes,given,sel=-1,noteMode=false,mistakes=0,secs=0,timer,done=false,tidy=false;
+let level='Easy',size=9,N=9,B=3,sol,puz,cur,notes,given,sel=-1,noteMode=false,mistakes=0,secs=0,timer,done=false,tidy=false,zoomW=1100;
 const $=id=>document.getElementById(id);
 const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
 const sym=v=>v.toString(17).toUpperCase(); // 1-9 then A-G
@@ -128,7 +141,9 @@ function render(){
   b.style.gridTemplateColumns='repeat('+N+',1fr)';
   b.style.setProperty('--fs',N===16?'calc(100cqw / 16 * .62)':'clamp(1.1rem,5.5vw,1.7rem)');
   b.style.setProperty('--nfs',N===16?'calc(100cqw / 64 * .75)':'clamp(.5rem,2.3vw,.75rem)');
-  document.querySelector('main').style.maxWidth=N===16?'min(100%,800px)':'460px';
+  document.querySelector('main').style.maxWidth=N===16?'min(100%,'+zoomW+'px)':'460px';
+  $('zoomrow').hidden=N!==16;
+  $('play').classList.toggle('side',N===16);
   const sv=sel>=0?cur[sel]:0;
   cur.forEach((v,i)=>{
     const r=i/N|0,c=i%N;
@@ -186,6 +201,7 @@ document.addEventListener('keydown',e=>{
   else if(sel>=0&&k.startsWith('Arrow')){e.preventDefault();
     const d={ArrowLeft:-1,ArrowRight:1,ArrowUp:-N,ArrowDown:N}[k];const t=sel+d;
     if(t>=0&&t<N*N&&!(d===-1&&sel%N===0)&&!(d===1&&sel%N===N-1)){sel=t;render();document.querySelectorAll('.c')[sel].focus()}}});
+$('zoom').oninput=e=>{zoomW=+e.target.value;document.querySelector('main').style.maxWidth=N===16?'min(100%,'+zoomW+'px)':'460px'};
 syncLevels();newGame();
 </script>
 </body>

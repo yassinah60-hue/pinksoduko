@@ -901,5 +901,34 @@ const how=document.querySelector('.how');
 how.innerHTML=how.innerHTML.replace('Easy 15, Medium 25, Hard 40, Expert 60','Easy 25, Medium 40, Hard 60, Expert 90. Each letter hint takes off 10%');
 })();
 </script>
+  <style>
+#solit{align-items:start;margin-bottom:12px}
+#solit .card.down{touch-action:pan-y}
+</style>
+<script>
+(()=>{
+function fit(){
+  if(game!=='solit')return;
+  const box=$('solit'),cols=box.querySelectorAll('.col');
+  if(!cols.length||!cols[0].offsetWidth)return;
+  const w=cols[0].offsetWidth;
+  const top=cols[0].getBoundingClientRect().top+window.scrollY;
+  const room=Math.max(w*2.6,window.innerHeight-top-80);
+  cols.forEach(col=>{
+    const cards=[...col.children];
+    const gaps=cards.slice(0,-1).map(c=>c.classList.contains('down')?.2:.32);
+    const need=gaps.reduce((a,g)=>a+g*w,0);
+    const k=need?Math.min(1,(room-w*1.4)/need):1;
+    cards.slice(1).forEach((c,i)=>{
+      const min=gaps[i]>.25?.24:.08;
+      c.style.marginTop=(Math.max(min,gaps[i]*k)*w-w*1.4)+'px'});
+  });
+}
+const prev=sRender;
+sRender=function(){prev();fit()};
+document.querySelectorAll('[data-g="solit"]').forEach(b=>b.addEventListener('click',fit));
+window.addEventListener('resize',fit);
+})();
+</script>
 </body>
 </html>

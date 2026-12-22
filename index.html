@@ -884,5 +884,22 @@ document.querySelector('.how').innerHTML=`<summary>How points work</summary>
 </ul>`;
 })();
 </script>
+  <script>
+(()=>{
+let used=0,round=null,atWin=0;
+const hint=hHint;
+hHint=function(){if(hover)return;if(round!==hg){round=hg;used=0}used++;hint()};
+const won=win;
+win=function(...a){atWin=(a[1]==='hang'&&round===hg)?used:0;won(...a)};
+const save=award;
+award=async w=>{const n=w.game==='hang'?atWin:0,r=await save(w);
+  if(r&&n)try{const c=await neonLoad(),d=unwrap(await c.rpc('hint_cost',{p_level:w.level,p_used:n}));
+    r.points-=d.lost;r.total=d.total;
+    const b=unwrap(await c.rpc('leaderboard',{lim:1}));if(b.me)r.rank=b.me.rank}catch(e){}
+  return r};
+const how=document.querySelector('.how');
+how.innerHTML=how.innerHTML.replace('Easy 15, Medium 25, Hard 40, Expert 60','Easy 25, Medium 40, Hard 60, Expert 90. Each letter hint takes off 10%');
+})();
+</script>
 </body>
 </html>

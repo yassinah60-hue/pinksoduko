@@ -1143,6 +1143,13 @@ const ends=s=>[s.line[0][0],s.line[s.line.length-1][1]];
 const fits=(s,t)=>!s.line.length||ends(s).some(e=>t.includes(e));
 const pips=h=>h.reduce((n,t)=>n+t[0]+t[1],0);
 const team=(p,i)=>p.length===4?esc(p[i%2])+' & '+esc(p[i%2+2]):esc(p[i]);
+// match to 101: the round winner scores the dots left in the other side's hands
+function tally(s,p){
+  if(s.win===null)return;
+  const side=s.win%2;
+  s.pts=p.reduce((n,name,i)=>i%2===side?n:n+pips(s.h[name]),0);
+  s.score[side]+=s.pts;
+  if(s.score[side]>=101)s.champ=side}
 function play(k,side){act((s,p)=>{
   if(s.end||p[s.turn]!==me.username)return false;
   const h=s.h[me.username],t=h[k];
@@ -1151,7 +1158,7 @@ function play(k,side){act((s,p)=>{
     const other=t[0]===e?t[1]:t[0];
     side?s.line.push([e,other]):s.line.unshift([other,e])}
   h.splice(k,1);s.passes=0;
-  if(!h.length){s.end=1;s.win=s.turn}else s.turn=(s.turn+1)%p.length})}
+  if(!h.length){s.end=1;s.win=s.turn;tally(s,p)}else s.turn=(s.turn+1)%p.length})}
 function drawOrPass(){act((s,p)=>{
   if(s.end||p[s.turn]!==me.username)return false;
   const h=s.h[me.username];
@@ -1160,12 +1167,15 @@ function drawOrPass(){act((s,p)=>{
   s.passes++;s.turn=(s.turn+1)%p.length;
   if(s.passes>=p.length){s.end=1;
     const sc=p.length===4?[0,1].map(x=>pips(s.h[p[x]])+pips(s.h[p[x+2]])):p.map(n=>pips(s.h[n]));
-    s.win=sc[0]===sc[1]?null:sc[0]<sc[1]?0:1}})}
+    s.win=sc[0]===sc[1]?null:sc[0]<sc[1]?0:1;tally(s,p)}})}
 
 function start(){act((s,p)=>{
   const need=room.game==='dom4'?4:2;
   if(p.length!==need){note='Need '+need+' players';return false}
-  note='';for(const k in s)delete s[k];s.on=1;s.turn=0;
+  note='';
+  const keep=room.game!=='chess'&&s.champ===undefined?s.score:null,first=keep&&s.win!=null?s.win:0;
+  for(const k in s)delete s[k];s.on=1;s.turn=0;
+  if(room.game!=='chess'){s.score=keep||[0,0];s.turn=first}
   if(room.game==='chess'){
     s.b=[...'rnbqkbnr','p','p','p','p','p','p','p','p',...Array(32).fill(''),'P','P','P','P','P','P','P','P',...'RNBQKBNR'];
     s.c='KQkq';s.ep=-1}
@@ -1185,11 +1195,13 @@ function draw(){
     h+='<p>'+(s.end?(s.win?'Checkmate! '+esc(s.win)+' wins':'Stalemate, a draw'):esc(p[s.turn])+'’s turn'+(inCheck(s.b,s.turn===0)?' (check)':''))+'</p>'}
   if(s.on&&g!=='chess'){
     const hand=s.h[u]||[];
-    h+='<p>'+p.map(n=>esc(n)+': '+s.h[n].length).join(' · ')+'</p><div class="dom">'+s.line.map(tile).join('')+'</div><p>'+(s.end?(s.win===null?'Blocked, a draw':team(p,s.win)+' wins!'):esc(p[s.turn])+'’s turn')+'</p><div class="dom">'+hand.map((t,k)=>'<button data-t="'+k+'" class="'+(k===sel?'on':'')+'">'+tile(t)+'</button>').join('')+'</div>';
+    const sc=s.score||[0,0];
+    h+='<div class="chips">'+[0,1].map(x=>'<span class="chip">'+team(p,x)+': <b>'+sc[x]+'</b> / 101</span>').join('')+'</div>';
+    h+='<p>'+p.map(n=>esc(n)+': '+s.h[n].length).join(' · ')+'</p><div class="dom">'+s.line.map(tile).join('')+'</div><p>'+(s.end?(s.win===null?'Blocked, a draw':team(p,s.win)+(s.champ!==undefined?' wins the match!':' wins the round, +'+s.pts)):esc(p[s.turn])+'’s turn')+'</p><div class="dom">'+hand.map((t,k)=>'<button data-t="'+k+'" class="'+(k===sel?'on':'')+'">'+tile(t)+'</button>').join('')+'</div>';
     if(!s.end&&mine){
       if(sel>=0)h+='<div><button data-x="left">Left end</button> <button data-x="right">Right end</button></div>';
       else if(!hand.some(t=>fits(s,t)))h+='<button data-x="pass">'+(s.yard.length?'Draw a tile':'Pass')+'</button>'}}
-  if(!s.on||s.end)h+=p[0]===u?'<button data-x="start">'+(s.on?'Play again':'Start game')+'</button>':'<p>Waiting for the host…</p>';
+  if(!s.on||s.end)h+=p[0]===u?'<button data-x="start">'+(!s.on?'Start game':g==='chess'?'Play again':s.champ!==undefined?'New match':'Next round')+'</button>':'<p>Waiting for the host…</p>';
   box.innerHTML=h+'<p>'+esc(note)+'</p><button data-x="leave">Leave room</button>'}
 
 box.onclick=e=>{const el=e.target.closest('button');if(!el)return;const d=el.dataset;
@@ -1251,7 +1263,7 @@ sync();
 const R=[
 ['Rooms','One player picks a game and shares the room code. Friends enter it and press Join room, then the host presses Start game. Everyone needs to be signed in. PvP games give no points.'],
 ['Chess','White (the room creator) moves first. Tap a piece to see where it can go, then tap a square. Trap the other king (checkmate) to win. Pawns reaching the far end become queens. Castling and en passant work.'],
-['Dominoes','Each player gets 7 tiles. Match a number on either end of the line. If you can’t play, draw a tile, or pass when none are left. First to empty their hand wins. If everyone is stuck, the fewest dots wins. In 2v2, players 1 and 3 face players 2 and 4.'],
+['Dominoes','Each player gets 7 tiles. Match a number on either end of the line. If you can’t play, draw a tile, or pass when none are left. Empty your hand to win the round. If everyone is stuck, the fewest dots wins it. The round winner scores all the dots left in the other side’s hands, and the first to 101 wins the match. In 2v2, players 1 and 3 face players 2 and 4.'],
 ['Blackjack','2 to 6 players, each against the dealer. Get closer to 21 than the dealer without going over. Hit takes a card, Stand stops. J, Q and K count 10, and an Ace counts 1 or 11. The dealer draws until reaching 17.'],
 ['Tic-tac-toe','Take turns. Get 3 in a row, across, down or diagonally.'],
 ['Connect 4','Take turns dropping discs into columns. Get 4 in a row, across, down or diagonally.'],

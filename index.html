@@ -1151,5 +1151,136 @@ b.onclick=()=>{
   if(game==='home'||game==='board')$('infotext').insertAdjacentHTML('beforeend',html())};
 })();
 </script>
+  <style>
+.chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:8px 0}
+.chip{padding:8px 14px;border-radius:14px;border:2px solid var(--line);background:var(--panel);font-weight:800}
+.chip.now{border-color:var(--accent);box-shadow:0 0 0 3px var(--sel)}
+#pv .pg.four{background:var(--thick);padding:10px;border-radius:18px;gap:7px}
+#g-pvp .pg.four button{border:0;border-radius:50%;background:#fff5f9;box-shadow:inset 0 3px 6px #0003}
+#g-pvp .pg.four button.r{background:radial-gradient(circle at 35% 30%,#ff7a9c,#d10f55)}
+#g-pvp .pg.four button.y{background:radial-gradient(circle at 35% 30%,#ffe7f3,#ff9ccc)}
+#p2 .dom.felt{background:radial-gradient(#f27aaa,#c03a74);border:10px solid #7a2a53;border-radius:80px;min-height:190px;padding:20px;align-content:center;gap:2px}
+#p2 .dom.felt svg{width:52px;height:26px}#p2 .dom.felt svg.dbl{transform:rotate(90deg);margin:0 -12px}
+#p2 .dom.hand svg{width:44px;height:88px}#p2 .dom.hand button svg{transform:rotate(90deg) scale(2);width:44px;height:22px;margin:33px 0}
+#bjx{text-align:center}
+#bjx .table{background:radial-gradient(#f27aaa,#b8326d);border:8px solid #7a2a53;border-radius:60px;padding:16px 8px;color:#fff}
+#bjx .seats{display:flex;flex-wrap:wrap;justify-content:center;gap:12px;margin-top:14px}
+#bjx .seat.now{outline:3px solid #fff;border-radius:14px}
+#bjx .seat{padding:6px;min-width:120px;font-weight:800}
+#bjx i{display:inline-block;width:34px;height:48px;margin-left:-8px;border-radius:5px;border:2px solid #3a1528;background:#fff;color:#3a1528;font:800 .9rem/1.2 Nunito;font-style:normal;padding-top:6px;vertical-align:middle}
+#bjx i.red{color:#d10f55}#bjx i.back{background:repeating-linear-gradient(45deg,#e9498a 0 4px,#ffc2da 4px 8px)}
+#bjx button{margin:6px 3px;padding:10px 16px;border-radius:12px;border:2px solid var(--accent);background:var(--panel);color:var(--ink);font:800 1rem Nunito;cursor:pointer}
+</style>
+<script>
+(()=>{
+const esc=s=>String(s).replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';');
+
+// Connect 4
+const pv=$('pv');
+new MutationObserver(()=>{
+  const g=pv.querySelector('.pg');if(!g||g.children.length!==42)return;
+  g.classList.add('four');
+  for(const b of g.children){const x=b.innerHTML;
+    if(/🔴|e11d48/.test(x))b.className='r';else if(/🟡|f5b301/.test(x))b.className='y';
+    b.innerHTML=''}
+  const p=pv.querySelector('h3+p'),turn=g.nextElementSibling.textContent;
+  p.className='chips';
+  p.innerHTML=p.textContent.split(', ').map((n,i)=>'<span class="chip'+(turn.startsWith(n+'’')?' now':'')+'">'+['Dark pink','Light pink'][i]+' · '+esc(n)+'</span>').join('');
+}).observe(pv,{childList:true});
+
+// Dominoes
+const p2=$('p2');
+new MutationObserver(()=>{
+  const d=p2.querySelectorAll('.dom');if(d.length<2)return;
+  d[0].classList.add('felt');d[1].classList.add('hand');
+  const count=d[0].previousElementSibling,turn=d[0].nextElementSibling.textContent;
+  count.className='chips';
+  count.innerHTML=count.textContent.split(' · ').map(t=>'<span class="chip'+(turn.startsWith(t.split(':')[0]+'’')?' now':'')+'">'+esc(t)+' tiles</span>').join('');
+  for(const s of d[0].querySelectorAll('svg')){
+    const side=h=>[...s.querySelectorAll('circle')].filter(c=>(+c.getAttribute('cx')>20)===h).map(c=>(c.getAttribute('cx')%20)+','+c.getAttribute('cy')).sort().join();
+    if(side(false)===side(true))s.classList.add('dbl')}
+}).observe(p2,{childList:true});
+
+// Blackjack with betting
+let room=null,note='';
+$('g-pvp').insertAdjacentHTML('beforeend','<div id="bjx"></div>');
+const box=$('bjx');
+const call=async(f,a)=>{const c=await neonLoad();return unwrap(await c.rpc(f,a))};
+const total=h=>{let t=0,a=0;for(const c of h){const r=c%13;t+=r?Math.min(10,r+1):11;if(!r)a++}while(t>21&&a--)t-=10;return t};
+const card=c=>{const s=c/13|0;return '<i class="'+(s===1||s===2?'red':'')+'">'+['A',2,3,4,5,6,7,8,9,10,'J','Q','K'][c%13]+'<br>'+'♠♥♦♣'[s]+'</i>'};
+const nat=h=>h.length===2&&total(h)===21;
+function advance(s,p){
+  while(s.turn<p.length&&(!s.h[p[s.turn]]||total(s.h[p[s.turn]])>=21))s.turn++;
+  if(s.turn<p.length)return;
+  while(total(s.d)<17)s.d.push(s.deck.pop());
+  s.phase='end';s.res={};
+  const d=total(s.d);
+  for(const n in s.h){const h=s.h[n],t=total(h),b=s.bets[n];let back=0,msg='loses';
+    if(t<=21){
+      if(nat(h)&&!nat(s.d)){back=Math.floor(b*2.5);msg='Blackjack!'}
+      else if(nat(s.d)&&!nat(h)){}
+      else if(d>21||t>d){back=b*2;msg='wins'}
+      else if(t===d){back=b;msg='push'}}
+    else msg='bust';
+    s.chips[n]+=back;s.res[n]=msg}}
+async function act(change){
+  try{for(let i=0;i<4;i++){
+    const r=await call('room_get',{p_code:room.code}),s=structuredClone(r.state);room=r;
+    if(change(s,r.players)===false)break;
+    if(await call('room_save',{p_code:r.code,p_version:r.version,p_state:s})){room={...r,state:s};break}}
+  }catch(e){note=e.message}
+  draw()}
+const start=()=>act((s,p)=>{
+  if(p.length<2){note='Waiting for another player';return false}
+  note='';
+  if(!s.chips||p.every(n=>!s.chips[n]))s.chips=Object.fromEntries(p.map(n=>[n,1000]));
+  Object.assign(s,{on:1,phase:'bet',bets:{},h:{},d:[],res:{},turn:0})});
+const bet=v=>act((s,p)=>{
+  const u=me.username;if(s.phase!=='bet'||s.bets[u]||!s.chips[u])return false;
+  s.bets[u]=Math.min(v,s.chips[u]);s.chips[u]-=s.bets[u];
+  if(p.every(n=>s.bets[n]||!s.chips[n])){
+    s.deck=shuffle([...Array(52).keys()]);
+    p.forEach(n=>{if(s.bets[n])s.h[n]=[s.deck.pop(),s.deck.pop()]});
+    s.d=[s.deck.pop(),s.deck.pop()];s.phase='play';advance(s,p)}});
+const move=hit=>act((s,p)=>{
+  const u=me.username;if(s.phase!=='play'||p[s.turn]!==u)return false;
+  if(hit){s.h[u].push(s.deck.pop());if(total(s.h[u])<21)return}
+  s.turn++;advance(s,p)});
+function draw(){
+  if(!room){box.innerHTML='';return}
+  const {state:s,players:p,code}=room,u=me.username,end=s.phase==='end';
+  const btn=(a,t)=>'<button data-a="'+a+'">'+t+'</button>';
+  let h='<h3>Blackjack · code '+code+'</h3><div class="table"><b>Blackjack pays 3:2</b><br>';
+  if(s.d&&s.d.length)h+=(end?s.d.map(card).join('')+'<br>Dealer '+total(s.d):card(s.d[0])+'<i class="back"></i><br>Dealer');
+  h+='<div class="seats">'+p.map((n,i)=>{const c=s.h&&s.h[n];
+    return '<div class="seat'+(s.phase==='play'&&s.turn===i?' now':'')+'">'+(c?total(c)+'<br>'+c.map(card).join('')+'<br>':'')+'<span>'+esc(n)+'</span><br>'+(s.chips?'$'+s.chips[n]:'')+(s.bets&&s.bets[n]?' · bet $'+s.bets[n]:'')+(end&&s.res[n]?'<br>'+s.res[n]:'')+'</div>'}).join('')+'</div></div>';
+  if(s.phase==='bet'&&!s.bets[u]&&s.chips[u])h+='<p>Place your bet</p>'+[50,100,250,500].map(v=>btn(v,'$'+v)).join('')+btn(1e9,'All in');
+  if(s.phase==='play'&&p[s.turn]===u)h+=btn('hit','Hit')+btn('stand','Stand');
+  if(!s.on||end)h+=p[0]===u?'<p>'+btn('start',s.on?'Next round':'Start game')+'</p>':'<p>Waiting for the host…</p>';
+  box.innerHTML=h+'<p>'+esc(note)+'</p>'+btn('leave','Leave room')}
+box.onclick=e=>{const b=e.target.closest('button');if(!b)return;const a=b.dataset.a;
+  if(a==='start')start();
+  else if(a==='hit'||a==='stand')move(a==='hit');
+  else if(a==='leave'){room=null;note='';draw();$('p2').hidden=false;pv.hidden=false}
+  else bet(+a)};
+async function enter(f,a){
+  try{room=await call(f,a);note='';pv.hidden=true;$('p2').hidden=true;draw()}
+  catch(e){$('pmsg').textContent=e.message}}
+const lobby=$('lobby'),before=lobby.onclick;
+lobby.onclick=async e=>{
+  const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.l==='bj'){if(!me)openAuth('in');else enter('room_create',{p_game:'bj'});return}
+  if(b.id==='ljoin'&&me){const code=$('lcode').value.trim();
+    if(code)try{const r=await call('room_join',{p_code:code});
+      if(r.game==='bj'){$('lcode').value='';enter('room_join',{p_code:code});return}}catch(x){}}
+  before(e)};
+let last='';
+setInterval(async()=>{
+  if(game!=='pvp'||!room)return;const code=room.code;
+  try{const r=await call('room_get',{p_code:code});
+    if(r&&room&&room.code===code&&code+r.version!==last){last=code+r.version;room=r;draw()}}catch(e){}
+},2000);
+})();
+</script>
 </body>
 </html>

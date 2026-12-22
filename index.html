@@ -1133,5 +1133,23 @@ new MutationObserver(sync).observe($('pv'),{attributes:true});
 sync();
 })();
 </script>
+  <script>
+(()=>{
+const R=[
+['Rooms','One player picks a game and shares the room code. Friends enter it and press Join room, then the host presses Start game. Everyone needs to be signed in. PvP games give no points.'],
+['Chess','White (the room creator) moves first. Tap a piece to see where it can go, then tap a square. Trap the other king (checkmate) to win. Pawns reaching the far end become queens. Castling and en passant work.'],
+['Dominoes','Each player gets 7 tiles. Match a number on either end of the line. If you can’t play, draw a tile, or pass when none are left. First to empty their hand wins. If everyone is stuck, the fewest dots wins. In 2v2, players 1 and 3 face players 2 and 4.'],
+['Blackjack','2 to 6 players, each against the dealer. Get closer to 21 than the dealer without going over. Hit takes a card, Stand stops. J, Q and K count 10, and an Ace counts 1 or 11. The dealer draws until reaching 17.'],
+['Tic-tac-toe','Take turns. Get 3 in a row, across, down or diagonally.'],
+['Connect 4','Take turns dropping discs into columns. Get 4 in a row, across, down or diagonally.'],
+['Wordle race','Both players guess the same 5-letter word. First to solve it wins. You each get 6 guesses. Green is the right spot, yellow is the wrong spot, grey is not in the word.']];
+const html=()=>R.map(([t,p])=>'<h3>'+t+'</h3><p>'+p+'</p>').join('');
+const b=$('infobtn'),old=b.onclick;
+b.onclick=()=>{
+  if(game==='pvp'){$('infotext').innerHTML=html();$('info').showModal();return}
+  old();
+  if(game==='home'||game==='board')$('infotext').insertAdjacentHTML('beforeend',html())};
+})();
+</script>
 </body>
 </html>

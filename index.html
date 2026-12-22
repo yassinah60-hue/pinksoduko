@@ -165,6 +165,73 @@ body.menu #drawer{transform:none;visibility:visible;transition:transform .35s cu
 #solit{user-select:none;-webkit-user-select:none}
 #solit .card{touch-action:none}
 #ghost{position:fixed;z-index:50;pointer-events:none;opacity:.95;filter:drop-shadow(0 8px 10px rgba(0,0,0,.3))}
+.tools button:disabled{opacity:.4;cursor:default}
+#infobtn{display:block;margin:0 auto 12px;padding:8px 16px;border-radius:999px;border:2px solid var(--line);background:var(--panel);color:var(--ink);font:800 .95rem Nunito,sans-serif;cursor:pointer}
+#info{width:min(92vw,420px);max-height:80vh;overflow:auto;border:3px solid var(--accent);border-radius:24px;padding:20px;background:var(--panel);color:var(--ink)}
+#info::backdrop{background:rgba(60,10,35,.6)}
+#info h3{color:var(--accent);margin:12px 0 4px}
+#info p{margin:0;line-height:1.5}
+#info button{display:block;margin:16px auto 0;padding:10px 26px;border:0;border-radius:999px;background:var(--accent);color:var(--accent-ink);font:800 1rem Nunito,sans-serif;cursor:pointer}
+#solit{align-items:start;margin-bottom:12px}
+#solit .card.down{touch-action:pan-y}
+#g-pvp button,#g-pvp input{font:800 1rem Nunito,sans-serif;padding:11px;border-radius:12px;border:2px solid var(--line);background:var(--panel);color:var(--ink)}
+#g-pvp{text-align:center}.pl{display:grid;gap:8px;margin:10px 0}
+.pg{display:grid;gap:5px;margin:10px 0}.pg button{aspect-ratio:1;min-width:0;font-size:1.6rem!important;padding:0!important}
+.pw span{display:inline-block;width:2em;line-height:2em;margin:2px;border-radius:6px;border:2px solid var(--line);text-transform:uppercase}
+#p2{display:grid;gap:8px;text-align:center;margin-top:10px}
+#p2 button,#p2 input{font:800 1rem Nunito,sans-serif;padding:10px;border-radius:12px;border:2px solid var(--line);background:var(--panel);color:var(--ink)}
+.chess{display:grid;grid-template-columns:repeat(8,1fr);direction:ltr}
+#p2 .chess button{aspect-ratio:1;min-width:0;padding:0;border:0;border-radius:0;font-size:min(9vw,2.4rem);background:#fff0f5}
+#p2 .chess .dk{background:#e58ab0}#p2 .chess .wp{color:#fff;text-shadow:0 0 3px #000,0 0 2px #000}#p2 .chess .bp{color:#1d0a14}
+#p2 .chess .on{box-shadow:inset 0 0 0 4px #7b2ff7}
+.dom{display:flex;flex-wrap:wrap;gap:4px;justify-content:center}
+.dom svg{width:56px;height:30px}
+#p2 .dom button{padding:3px}#p2 .dom .on{border-color:var(--accent);border-width:4px}
+#pv .pl,#pv>.sub,#p2 [data-x="chess"],#p2 [data-x="dom2"],#p2 [data-x="dom4"],#p2 [data-x="join"],#c2{display:none!important}
+#lobby{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+#lobby[hidden]{display:none}
+#lobby p{grid-column:1/-1;margin:0;color:var(--soft)}
+#g-pvp #lobby .card2{display:grid;justify-items:center;gap:6px;padding:16px 8px;border-radius:18px;cursor:pointer}
+#lobby .card2:hover{border-color:var(--accent)}
+#lobby svg{width:38px;height:38px;fill:none;stroke:var(--accent);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
+#lobby small{color:var(--soft);pointer-events:none}
+#lobby span{pointer-events:none}
+#g-pvp #lcode{min-width:0;text-transform:uppercase;text-align:center}
+#g-pvp #ljoin{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:8px 0}
+.chip{padding:8px 14px;border-radius:14px;border:2px solid var(--line);background:var(--panel);font-weight:800}
+.chip.now{border-color:var(--accent);box-shadow:0 0 0 3px var(--sel)}
+#pv .pg.four{background:var(--thick);padding:10px;border-radius:18px;gap:7px}
+#g-pvp .pg.four button{border:0;border-radius:50%;background:#fff5f9;box-shadow:inset 0 3px 6px #0003}
+#g-pvp .pg.four button.r{background:radial-gradient(circle at 35% 30%,#ff7a9c,#d10f55)}
+#g-pvp .pg.four button.y{background:radial-gradient(circle at 35% 30%,#ffe7f3,#ff9ccc)}
+#p2 .dom.felt{background:radial-gradient(#f27aaa,#c03a74);border:10px solid #7a2a53;border-radius:80px;min-height:190px;padding:20px;align-content:center;gap:2px}
+#p2 .dom.felt svg{width:52px;height:26px}#p2 .dom.felt svg.dbl{transform:rotate(90deg);margin:0 -12px}
+#p2 .dom.hand svg{width:44px;height:88px}#p2 .dom.hand button svg{transform:rotate(90deg) scale(2);width:44px;height:22px;margin:33px 0}
+#bjx{text-align:center}
+#bjx .table{background:radial-gradient(#f27aaa,#b8326d);border:8px solid #7a2a53;border-radius:60px;padding:16px 8px;color:#fff}
+#bjx .seats{display:flex;flex-wrap:wrap;justify-content:center;gap:12px;margin-top:14px}
+#bjx .seat.now{outline:3px solid #fff;border-radius:14px}
+#bjx .seat{padding:6px;min-width:120px;font-weight:800}
+#bjx i{display:inline-block;width:34px;height:48px;margin-left:-8px;border-radius:5px;border:2px solid #3a1528;background:#fff;color:#3a1528;font:800 .9rem/1.2 Nunito;font-style:normal;padding-top:6px;vertical-align:middle}
+#bjx i.red{color:#d10f55}#bjx i.back{background:repeating-linear-gradient(45deg,#e9498a 0 4px,#ffc2da 4px 8px)}
+#bjx button{margin:6px 3px;padding:10px 16px;border-radius:12px;border:2px solid var(--accent);background:var(--panel);color:var(--ink);font:800 1rem Nunito;cursor:pointer}
+#wrx{text-align:center}
+#wrx .grid{display:grid;gap:6px;width:min(300px,100%);margin:10px auto}
+#wrx .flip .wt{animation:flip .5s ease both}
+#wrx .flip .wt:nth-child(2){animation-delay:.1s}#wrx .flip .wt:nth-child(3){animation-delay:.2s}
+#wrx .flip .wt:nth-child(4){animation-delay:.3s}#wrx .flip .wt:nth-child(5){animation-delay:.4s}
+@keyframes flip{50%{transform:rotateX(90deg)}}
+#wrx .mini{display:inline-block;margin:0 8px;font-weight:800}
+#wrx .mini div{display:flex;gap:2px;justify-content:center;margin-top:2px}
+#wrx .mini i{width:12px;height:12px;border-radius:2px;border:1px solid var(--line)}
+#wrx .keys{display:flex;flex-direction:column;gap:6px;margin-top:10px}
+#wrx .act{margin:6px 3px;padding:10px 18px;border-radius:12px;border:2px solid var(--accent);background:var(--panel);color:var(--ink);font:800 1rem Nunito,sans-serif;cursor:pointer}
+#p2 .dom.felt{min-height:300px;border-radius:44px;padding:30px 16px}
+#p2 .dom.hand button{touch-action:none;cursor:grab}
+#p2 .dom.felt.over{box-shadow:0 0 0 5px var(--accent)}
+#dghost{position:fixed;z-index:80;pointer-events:none;transform:translate(-50%,-50%);opacity:.9}
+#dghost svg{width:80px;height:40px}
 </style>
 </head>
 <body>
@@ -293,6 +360,7 @@ body.menu #drawer{transform:none;visibility:visible;transition:transform .35s cu
     <button id="aclose" type="button" class="ghost">Not now</button>
   </form>
 </div>
+<dialog id="info" aria-label="How to play"><div id="infotext"></div><form method="dialog"><button>Got it</button></form></dialog>
 <script>
 const LEVELS={Easy:[36,100],Medium:[46,115],Hard:[52,128],Expert:[56,140],Master:[58,150],Insane:[62,160]}; // cells removed: [9x9, 16x16]
 const MAX=3; // max mistakes before game over
@@ -751,10 +819,7 @@ setInterval(()=>{if(game==='meow'&&!kdone&&kst)$('kinfo').textContent=kInfo()},1
 hNew();
 msNew();sNew();
 syncLevels();newGame();showGame('home');
-</script>
-  <!-- Paste this whole block just above </body> (after your main script). -->
-<style>.tools button:disabled{opacity:.4;cursor:default}</style>
-<script>
+;
 (()=>{
 const HINTS={sudoku:3,meow:2,hang:1}; // hints per game, change as you like
 const label=(id,used,max,extra='')=>{const b=$(id),n=Math.max(0,max-used);b.textContent='Hint ('+n+' left'+extra+')';b.disabled=!n};
@@ -794,8 +859,7 @@ const a0=award;award=async w=>{const r=await a0(w);if(r)try{const c=await neonLo
 label('hint',hintsUsed,HINTS.sudoku);label('khint',0,HINTS.meow);label('hhint',0,HINTS.hang,', -1 life');
 document.querySelector('.how').insertAdjacentHTML('beforeend','<p><b>Losing</b> costs a few points (about a fifth of a win; Wordle 2). Your total never goes below 0. Solitaire has no penalty.</p><p><b>Hints per game</b>: Sudoku 3, Meowdoku 2, Hangman 1.</p>');
 })();
-</script>
-  <script>
+;
 (()=>{
   const CLUES={
 lemon:'Life hands you these',pink:'Red after a long wash with white',apple:'It keeps a certain visitor away',bread:'It rises without legs',cloud:'It drifts, and now holds your photos too',tiger:'No two wear the same barcode',beach:'Where towels go to get gritty',music:'It has notes but no paper needed',happy:'What a clapping song asks about',river:'It has a mouth but never eats',smile:'A curve that sets things straight',ocean:'It waves without hands',pizza:'A circle, boxed in a square, eaten as triangles',plant:'It eats light',green:'Envy wears it',dance:'Two left feet make this hard',horse:'It wears shoes but no socks',candy:'Never take it from strangers',chair:'Four legs, never walks',water:'It can be solid, liquid or gas',house:'It always wins at the casino',mouse:'It squeaks, or it clicks',train:'It has a track record',sweet:'One of the things a tooth can be',heart:'It can break without falling',
@@ -836,17 +900,7 @@ const how=document.querySelector('.how');
 how.innerHTML=how.innerHTML.replace('Hangman 1.','Hangman 3 (the first is a free clue).');
 hRender();
 })();
-</script>
-  <style>
-#infobtn{display:block;margin:0 auto 12px;padding:8px 16px;border-radius:999px;border:2px solid var(--line);background:var(--panel);color:var(--ink);font:800 .95rem Nunito,sans-serif;cursor:pointer}
-#info{width:min(92vw,420px);max-height:80vh;overflow:auto;border:3px solid var(--accent);border-radius:24px;padding:20px;background:var(--panel);color:var(--ink)}
-#info::backdrop{background:rgba(60,10,35,.6)}
-#info h3{color:var(--accent);margin:12px 0 4px}
-#info p{margin:0;line-height:1.5}
-#info button{display:block;margin:16px auto 0;padding:10px 26px;border:0;border-radius:999px;background:var(--accent);color:var(--accent-ink);font:800 1rem Nunito,sans-serif;cursor:pointer}
-</style>
-<dialog id="info" aria-label="How to play"><div id="infotext"></div><form method="dialog"><button>Got it</button></form></dialog>
-<script>
+;
 (()=>{
 const RULES={
 sudoku:['🔢 Sudoku','Fill the grid so every row, column and box has each number once. The 16×16 board uses 1–9 and A–G. Tap a cell, then a number. Notes lets you pencil in guesses, and Tidy clears them for you. 3 mistakes and the game is over. 3 hints.'],
@@ -883,8 +937,7 @@ document.querySelector('.how').innerHTML=`<summary>How points work</summary>
 <li><b>Wordle</b>: 2. <b>Solitaire</b>: none</li>
 </ul>`;
 })();
-</script>
-  <script>
+;
 (()=>{
 let used=0,round=null,atWin=0;
 const hint=hHint;
@@ -900,12 +953,7 @@ award=async w=>{const n=w.game==='hang'?atWin:0,r=await save(w);
 const how=document.querySelector('.how');
 how.innerHTML=how.innerHTML.replace('Easy 15, Medium 25, Hard 40, Expert 60','Easy 25, Medium 40, Hard 60, Expert 90. Each letter hint takes off 10%');
 })();
-</script>
-  <style>
-#solit{align-items:start;margin-bottom:12px}
-#solit .card.down{touch-action:pan-y}
-</style>
-<script>
+;
 (()=>{
 function fit(){
   if(game!=='solit')return;
@@ -929,20 +977,100 @@ sRender=function(){prev();fit()};
 document.querySelectorAll('[data-g="solit"]').forEach(b=>b.addEventListener('click',fit));
 window.addEventListener('resize',fit);
 })();
-</script>
-<script src="pvp.js"></script>
-  <style>
-#p2{display:grid;gap:8px;text-align:center;margin-top:10px}
-#p2 button,#p2 input{font:800 1rem Nunito,sans-serif;padding:10px;border-radius:12px;border:2px solid var(--line);background:var(--panel);color:var(--ink)}
-.chess{display:grid;grid-template-columns:repeat(8,1fr);direction:ltr}
-#p2 .chess button{aspect-ratio:1;min-width:0;padding:0;border:0;border-radius:0;font-size:min(9vw,2.4rem);background:#fff0f5}
-#p2 .chess .dk{background:#e58ab0}#p2 .chess .wp{color:#fff;text-shadow:0 0 3px #000,0 0 2px #000}#p2 .chess .bp{color:#1d0a14}
-#p2 .chess .on{box-shadow:inset 0 0 0 4px #7b2ff7}
-.dom{display:flex;flex-wrap:wrap;gap:4px;justify-content:center}
-.dom svg{width:56px;height:30px}
-#p2 .dom button{padding:3px}#p2 .dom .on{border-color:var(--accent);border-width:4px}
-</style>
-<script>
+;
+(()=>{
+const G={ttt:'❌ Tic-tac-toe',c4:'🔴 Connect 4',race:'🟩 Wordle race',bj:'🃏 Blackjack (2–6)'};
+let room=null,seen='';
+document.head.insertAdjacentHTML('beforeend',``);
+document.querySelector('main').insertAdjacentHTML('beforeend','<section id="g-pvp" hidden><div id="pv"></div><p id="pmsg" role="status"></p></section>');
+const old=showGame;
+showGame=function(g){old(g);$('g-pvp').hidden=g!=='pvp';if(g==='pvp')draw()};
+for(const sel of ['.home','#drawer']){
+  const b=document.createElement('button');b.dataset.g='pvp';b.textContent='⚔️ PvP games';b.onclick=()=>showGame('pvp');
+  document.querySelector(sel).append(b)}
+const esc=s=>String(s).replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';');
+async function call(fn,args){const c=await neonLoad();return unwrap(await c.rpc(fn,args))}
+const say=t=>$('pmsg').textContent=t;
+async function enter(fn,args){
+  if(!me){openAuth('in');return}
+  try{room=await call(fn,args);seen='';say('');draw()}catch(e){say(e.message)}}
+async function act(change){
+  for(let i=0;i<3;i++){
+    try{const r=await call('room_get',{p_code:room.code}),s=structuredClone(r.state);
+      room=r;if(change(s,r.players)===false)break;
+      if(await call('room_save',{p_code:r.code,p_version:r.version,p_state:s})){room={...r,state:s,version:r.version+1};break}
+    }catch(e){say(e.message);break}}
+  draw()}
+const deck=()=>shuffle([...Array(52).keys()]);
+const total=h=>{let t=0,a=0;for(const c of h){const r=c%13;t+=r===0?11:Math.min(10,r+1);if(!r)a++}while(t>21&&a--)t-=10;return t};
+const card=c=>['A',2,3,4,5,6,7,8,9,10,'J','Q','K'][c%13]+'♠♥♦♣'[c/13|0];
+function advance(s,p){
+  while(s.turn<p.length&&total(s.h[p[s.turn]])>=21)s.turn++;
+  if(s.turn>=p.length){while(total(s.d)<17)s.d.push(s.deck.pop());s.end=1}}
+function start(){act((s,p)=>{
+  if(p.length<2){say('Waiting for another player');return false}
+  for(const k in s)delete s[k];s.on=1;s.turn=0;
+  if(room.game==='ttt')s.b=Array(9).fill(null);
+  if(room.game==='c4')s.b=Array(42).fill(null);
+  if(room.game==='race'){s.a=WW[Math.random()*WW.length|0];s.g={}}
+  if(room.game==='bj'){s.deck=deck();s.h={};p.forEach(n=>s.h[n]=[s.deck.pop(),s.deck.pop()]);s.d=[s.deck.pop(),s.deck.pop()];advance(s,p)}})}
+function wins(b,i,w,h,k){
+  return [[1,0],[0,1],[1,1],[1,-1]].some(([dx,dy])=>{let n=1;
+    for(const d of [1,-1])for(let x=i%w+dx*d,y=(i/w|0)+dy*d;x>=0&&x<w&&y>=0&&y<h&&b[y*w+x]===b[i];x+=dx*d,y+=dy*d)n++;
+    return n>=k})}
+function move(i){act((s,p)=>{
+  const t=s.turn;if(s.end||p[t]!==me.username)return false;
+  const c4=room.game==='c4';
+  if(c4){let y=5;while(y>=0&&s.b[y*7+i%7]!==null)y--;if(y<0)return false;i=y*7+i%7}
+  if(s.b[i]!==null)return false;s.b[i]=t;
+  if(wins(s.b,i,c4?7:3,c4?6:3,c4?4:3)){s.end=1;s.win=me.username}
+  else if(s.b.every(v=>v!==null))s.end=1;
+  else s.turn=1-t})}
+function bj(hit){act((s,p)=>{
+  if(s.end||p[s.turn]!==me.username)return false;
+  const h=s.h[me.username];
+  if(hit){h.push(s.deck.pop());if(total(h)<21)return}
+  s.turn++;advance(s,p)})}
+function guess(){const w=$('pin').value.trim().toLowerCase();
+  if(!WV.has(w)){say('Not in the word list');return}
+  say('');act(s=>{const g=s.g[me.username]||[];if(s.end||g.length>=6)return false;
+    s.g[me.username]=[...g,w];
+    if(w===s.a){s.end=1;s.win=me.username}
+    else if(room.players.every(n=>(s.g[n]||[]).length>=6))s.end=1})}
+function draw(){
+  const v=$('pv');
+  if(!room){v.innerHTML='<p class="sub">Play with friends using a room code</p><div class="pl">'+Object.entries(G).map(([k,n])=>'<button data-new="'+k+'">Create '+n+'</button>').join('')+'<input id="pcode" placeholder="Room code" maxlength="5"><button data-a="join">Join room</button></div>';return}
+  const {game:g,players:p,state:s,code}=room,u=me&&me.username;
+  let h='<h3>'+G[g]+' · code '+code+'</h3><p>'+p.map(esc).join(', ')+'</p>';
+  if(s.on&&(g==='ttt'||g==='c4')){
+    h+='<div class="pg" style="grid-template-columns:repeat('+(g==='c4'?7:3)+',1fr)">'+s.b.map((c,i)=>'<button data-i="'+i+'">'+(c===null?'':(g==='c4'?['🔴','🟡']:['❌','⭕'])[c])+'</button>').join('')+'</div>';
+    h+='<p>'+(s.end?(s.win?esc(s.win)+' wins!':'Draw!'):esc(p[s.turn])+'’s turn')+'</p>'}
+  if(s.on&&g==='race'){
+    h+='<p>'+p.map(n=>esc(n)+': '+(s.g[n]||[]).length+'/6').join(' · ')+'</p><div class="pw">'+(s.g[u]||[]).map(w=>'<div>'+wEval(w,s.a).map((e,i)=>'<span class="s'+e+'">'+w[i]+'</span>').join('')+'</div>').join('')+'</div>';
+    h+=s.end?'<p>'+(s.win?esc(s.win)+' wins!':'Nobody got it.')+' The word was '+s.a.toUpperCase()+'</p>':'<input id="pin" maxlength="5" placeholder="Your guess" autocomplete="off"> <button data-a="guess">Guess</button>'}
+  if(s.on&&g==='bj'){
+    h+='<p>Dealer: '+(s.end?s.d.map(card).join(' ')+' ('+total(s.d)+')':card(s.d[0])+' 🂠')+'</p>';
+    h+=p.map((n,i)=>{const t=total(s.h[n]),d=total(s.d);
+      const res=!s.end?(i===s.turn?' ← turn':''):t>21?' · bust':d>21||t>d?' · wins':t===d?' · push':' · loses';
+      return '<p>'+esc(n)+': '+s.h[n].map(card).join(' ')+' ('+t+')'+res+'</p>'}).join('');
+    if(!s.end&&p[s.turn]===u)h+='<button data-a="hit">Hit</button> <button data-a="stand">Stand</button>'}
+  if(!s.on||s.end)h+=p[0]===u?'<p><button data-a="start">'+(s.on?'Play again':'Start game')+'</button></p>':'<p>Waiting for the host to start…</p>';
+  v.innerHTML=h+'<p><button data-a="leave">Leave room</button></p>'}
+$('g-pvp').onclick=e=>{const d=e.target.dataset;
+  if(d.new)enter('room_create',{p_game:d.new});
+  else if(d.i)move(+d.i);
+  else if(d.a==='join')enter('room_join',{p_code:$('pcode').value.trim()});
+  else if(d.a==='start')start();
+  else if(d.a==='guess')guess();
+  else if(d.a==='hit'||d.a==='stand')bj(d.a==='hit');
+  else if(d.a==='leave'){room=null;say('');draw()}};
+setInterval(async()=>{
+  if(game!=='pvp'||!room)return;const code=room.code;
+  try{const r=await call('room_get',{p_code:code});
+    if(r&&room&&room.code===code&&String(r.version)!==seen){const typed=$('pin')&&$('pin').value;room=r;seen=String(r.version);draw();if(typed&&$('pin'))$('pin').value=typed}}catch(e){}
+},2000);
+})();
+;
 (()=>{
 let room=null,seen='',sel=-1;
 const NAMES={chess:'Chess',dom2:'Dominoes 1v1',dom4:'Dominoes 2v2'};
@@ -1086,21 +1214,7 @@ setInterval(async()=>{
 },2000);
 draw();
 })();
-</script>
-  <style>
-#pv .pl,#pv>.sub,#p2 [data-x="chess"],#p2 [data-x="dom2"],#p2 [data-x="dom4"],#p2 [data-x="join"],#c2{display:none!important}
-#lobby{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
-#lobby[hidden]{display:none}
-#lobby p{grid-column:1/-1;margin:0;color:var(--soft)}
-#g-pvp #lobby .card2{display:grid;justify-items:center;gap:6px;padding:16px 8px;border-radius:18px;cursor:pointer}
-#lobby .card2:hover{border-color:var(--accent)}
-#lobby svg{width:38px;height:38px;fill:none;stroke:var(--accent);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
-#lobby small{color:var(--soft);pointer-events:none}
-#lobby span{pointer-events:none}
-#g-pvp #lcode{min-width:0;text-transform:uppercase;text-align:center}
-#g-pvp #ljoin{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
-</style>
-<script>
+;
 (()=>{
 const list=[
 ['chess','Chess','1v1','<path d="M12 2v5M9.5 4.5h5M7 21h10M8 21l1-7c-6-5 1-9 3-4 2-5 9-1 3 4l1 7"/>'],
@@ -1132,8 +1246,7 @@ for(const id of ['pv','p2'])new MutationObserver(sync).observe($(id),{childList:
 new MutationObserver(sync).observe($('pv'),{attributes:true});
 sync();
 })();
-</script>
-  <script>
+;
 (()=>{
 const R=[
 ['Rooms','One player picks a game and shares the room code. Friends enter it and press Join room, then the host presses Start game. Everyone needs to be signed in. PvP games give no points.'],
@@ -1150,28 +1263,7 @@ b.onclick=()=>{
   old();
   if(game==='home'||game==='board')$('infotext').insertAdjacentHTML('beforeend',html())};
 })();
-</script>
-  <style>
-.chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:8px 0}
-.chip{padding:8px 14px;border-radius:14px;border:2px solid var(--line);background:var(--panel);font-weight:800}
-.chip.now{border-color:var(--accent);box-shadow:0 0 0 3px var(--sel)}
-#pv .pg.four{background:var(--thick);padding:10px;border-radius:18px;gap:7px}
-#g-pvp .pg.four button{border:0;border-radius:50%;background:#fff5f9;box-shadow:inset 0 3px 6px #0003}
-#g-pvp .pg.four button.r{background:radial-gradient(circle at 35% 30%,#ff7a9c,#d10f55)}
-#g-pvp .pg.four button.y{background:radial-gradient(circle at 35% 30%,#ffe7f3,#ff9ccc)}
-#p2 .dom.felt{background:radial-gradient(#f27aaa,#c03a74);border:10px solid #7a2a53;border-radius:80px;min-height:190px;padding:20px;align-content:center;gap:2px}
-#p2 .dom.felt svg{width:52px;height:26px}#p2 .dom.felt svg.dbl{transform:rotate(90deg);margin:0 -12px}
-#p2 .dom.hand svg{width:44px;height:88px}#p2 .dom.hand button svg{transform:rotate(90deg) scale(2);width:44px;height:22px;margin:33px 0}
-#bjx{text-align:center}
-#bjx .table{background:radial-gradient(#f27aaa,#b8326d);border:8px solid #7a2a53;border-radius:60px;padding:16px 8px;color:#fff}
-#bjx .seats{display:flex;flex-wrap:wrap;justify-content:center;gap:12px;margin-top:14px}
-#bjx .seat.now{outline:3px solid #fff;border-radius:14px}
-#bjx .seat{padding:6px;min-width:120px;font-weight:800}
-#bjx i{display:inline-block;width:34px;height:48px;margin-left:-8px;border-radius:5px;border:2px solid #3a1528;background:#fff;color:#3a1528;font:800 .9rem/1.2 Nunito;font-style:normal;padding-top:6px;vertical-align:middle}
-#bjx i.red{color:#d10f55}#bjx i.back{background:repeating-linear-gradient(45deg,#e9498a 0 4px,#ffc2da 4px 8px)}
-#bjx button{margin:6px 3px;padding:10px 16px;border-radius:12px;border:2px solid var(--accent);background:var(--panel);color:var(--ink);font:800 1rem Nunito;cursor:pointer}
-</style>
-<script>
+;
 (()=>{
 const esc=s=>String(s).replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';');
 
@@ -1281,15 +1373,8 @@ setInterval(async()=>{
     if(r&&room&&room.code===code&&code+r.version!==last){last=code+r.version;room=r;draw()}}catch(e){}
 },2000);
 })();
-</script>
-  <style>
-#p2 .dom.felt{min-height:300px;border-radius:44px;padding:30px 16px}
-#p2 .dom.hand button{touch-action:none;cursor:grab}
-#p2 .dom.felt.over{box-shadow:0 0 0 5px var(--accent)}
-#dghost{position:fixed;z-index:80;pointer-events:none;transform:translate(-50%,-50%);opacity:.9}
-#dghost svg{width:80px;height:40px}
-</style>
-<script>
+;
+// ===== Draggable dominoes =====
 (()=>{
 const box=$('p2'),main=document.querySelector('main');
 new MutationObserver(()=>{
@@ -1297,17 +1382,12 @@ new MutationObserver(()=>{
   if(game==='pvp')main.style.maxWidth=felt?'900px':'460px';
   for(const svg of box.querySelectorAll('.dom svg'))for(const right of [0,1]){
     const dots=[...svg.querySelectorAll('circle')].filter(c=>(+c.getAttribute('cx')>20)==right);
-    if(dots.length===6)dots.forEach((c,i)=>{
-      c.setAttribute('cx',right*20+5+(i%3)*5);c.setAttribute('cy',i<3?5:15)})}
+    if(dots.length===6)dots.forEach((c,i)=>{c.setAttribute('cx',right*20+5+(i%3)*5);c.setAttribute('cy',i<3?5:15)})}
 }).observe(box,{childList:true});
-
 let d=null;
 const inside=(el,x,y)=>{if(!el)return false;const r=el.getBoundingClientRect();return x>=r.left&&x<=r.right&&y>=r.top&&y<=r.bottom};
-box.addEventListener('pointerdown',e=>{
-  const b=e.target.closest('button[data-t]');
-  if(b)d={k:b.dataset.t,svg:b.innerHTML,x:e.clientX,y:e.clientY,g:null}});
-document.addEventListener('pointermove',e=>{
-  if(!d)return;
+box.addEventListener('pointerdown',e=>{const b=e.target.closest('button[data-t]');if(b)d={k:b.dataset.t,svg:b.innerHTML,x:e.clientX,y:e.clientY,g:null}});
+document.addEventListener('pointermove',e=>{if(!d)return;
   if(!d.g){if(Math.hypot(e.clientX-d.x,e.clientY-d.y)<8)return;
     d.g=document.createElement('div');d.g.id='dghost';d.g.innerHTML=d.svg;document.body.append(d.g)}
   d.g.style.left=e.clientX+'px';d.g.style.top=e.clientY+'px';
@@ -1319,27 +1399,13 @@ function end(e,drop){
   const tiles=f.querySelectorAll('svg');
   const dist=t=>{const r=t.getBoundingClientRect();return Math.hypot(e.clientX-r.x-r.width/2,e.clientY-r.y-r.height/2)};
   const side=tiles.length&&dist(tiles[0])<dist(tiles[tiles.length-1])?'left':'right';
-  setTimeout(()=>{
-    const b=box.querySelector('button[data-t="'+k+'"]');if(!b)return;b.click();
+  setTimeout(()=>{const b=box.querySelector('button[data-t="'+k+'"]');if(!b)return;b.click();
     const choose=box.querySelector('[data-x="'+side+'"]');if(choose)choose.click()},0)}
 document.addEventListener('pointerup',e=>end(e,true));
 document.addEventListener('pointercancel',e=>end(e,false));
 })();
-</script>
-  <style>
-#wrx{text-align:center}
-#wrx .grid{display:grid;gap:6px;width:min(300px,100%);margin:10px auto}
-#wrx .flip .wt{animation:flip .5s ease both}
-#wrx .flip .wt:nth-child(2){animation-delay:.1s}#wrx .flip .wt:nth-child(3){animation-delay:.2s}
-#wrx .flip .wt:nth-child(4){animation-delay:.3s}#wrx .flip .wt:nth-child(5){animation-delay:.4s}
-@keyframes flip{50%{transform:rotateX(90deg)}}
-#wrx .mini{display:inline-block;margin:0 8px;font-weight:800}
-#wrx .mini div{display:flex;gap:2px;justify-content:center;margin-top:2px}
-#wrx .mini i{width:12px;height:12px;border-radius:2px;border:1px solid var(--line)}
-#wrx .keys{display:flex;flex-direction:column;gap:6px;margin-top:10px}
-#wrx .act{margin:6px 3px;padding:10px 18px;border-radius:12px;border:2px solid var(--accent);background:var(--panel);color:var(--ink);font:800 1rem Nunito,sans-serif;cursor:pointer}
-</style>
-<script>
+;
+// ===== Wordle race screen =====
 (()=>{
 let room=null,cur='',note='',busy=false,shown=0,last='';
 $('g-pvp').insertAdjacentHTML('beforeend','<div id="wrx"></div>');

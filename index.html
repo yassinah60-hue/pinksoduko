@@ -931,5 +931,45 @@ window.addEventListener('resize',fit);
 })();
 </script>
 <script src="pvp.js"></script>
+  <script>
+    (()=>{
+const s=(d,c='')=>'<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="'+(c||'currentColor')+'" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+d+'</svg>';
+const kiwi='<circle cx="12" cy="12" r="11" fill="#8a5a35" stroke="none"/><circle cx="12" cy="12" r="9.2" fill="#9ccc4a" stroke="none"/><circle cx="12" cy="12" r="3.4" fill="#f4f7d8" stroke="none"/><path d="M12 6.2v.6M16.1 7.9l-.4.4M17.8 12h-.6M16.1 16.1l-.4-.4M12 17.8v-.6M7.9 16.1l.4-.4M6.2 12h.6M7.9 7.9l.4.4" stroke="#2b1a10" stroke-width="1.6"/>';
+const I={
+'🔢':s('<rect x="3" y="3" width="18" height="18" rx="3"/><path d="M9 3v18M15 3v18M3 9h18M3 15h18"/>'),
+'💣':s('<circle cx="10" cy="14" r="7" fill="currentColor"/><path d="M15 9l3-3M19 2v2M22 5h-2M21.5 2.5 20 4"/>'),
+'🃏':s('<rect x="8" y="3" width="12" height="17" rx="2"/><path d="M5 6 3.5 6.5 7 21l8-1.5M14 8l3 4-3 4-3-4z"/>'),
+'🔤':s('<path d="M4 21h9M7 21V3h10v3"/><circle cx="17" cy="9" r="2.5"/><path d="M17 11.5V16M14.5 13h5M17 16l-2 3M17 16l2 3"/>'),
+'🟩':s('<rect x="2" y="8" width="6" height="8" rx="1" fill="#4caf50" stroke="none"/><rect x="9" y="8" width="6" height="8" rx="1" fill="#e8a317" stroke="none"/><rect x="16" y="8" width="6" height="8" rx="1" fill="#8a7f86" stroke="none"/>'),
+'🐱':s('<path d="M4 4l5 3.5h6L20 4v9a8 7.5 0 0 1-16 0zM9 13h.01M15 13h.01M11 16.5l1 .8 1-.8"/>'),
+'🏆':s('<path d="M7 4h10v5a5 5 0 0 1-10 0zM7 6H4a3 4 0 0 0 4 5M17 6h3a3 4 0 0 1-4 5M12 14v4M8 21h8M10 18h4"/>'),
+'🏠':s('<path d="M3 11l9-8 9 8M5 10v11h14V10M10 21v-6h4v6"/>'),
+'⚔':s('<path d="M4 4l12 12M4 4v4M4 4h4M20 4 8 16M20 4v4M20 4h-4M14 19l5-5M5 14l5 5M6 18l-2 2M18 18l2 2"/>'),
+'☰':s('<path d="M4 6h16M4 12h16M4 18h16"/>'),
+'ⓘ':s('<circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7h.01"/>'),
+'❌':s('<path d="M6 6l12 12M18 6 6 18" stroke-width="3"/>'),
+'⭕':s('<circle cx="12" cy="12" r="7" stroke-width="3"/>','#3b82f6'),
+'🔴':s('<circle cx="12" cy="12" r="10" fill="#e11d48" stroke="none"/>'),
+'🟡':s('<circle cx="12" cy="12" r="10" fill="#f5b301" stroke="none"/>'),
+'🂠':s('<rect x="6" y="3" width="12" height="18" rx="2" fill="var(--accent)"/>'),
+'🥝':s(kiwi),
+'🎉':''};
+document.head.insertAdjacentHTML('beforeend','<style>.ic{width:1.15em;height:1.15em;vertical-align:-.2em;pointer-events:none;flex:none}.ew{pointer-events:none}.pg .ic{width:70%;height:70%}.card.down::after{content:"";width:46%;aspect-ratio:1;height:auto;margin:auto;background:url("data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none">'+kiwi+'</svg>')+'") center/contain no-repeat}</style>');
+const re=new RegExp('('+Object.keys(I).join('|')+')\\uFE0F?','gu');
+function swap(root){
+  const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT),list=[];
+  if(root.nodeType===3)list.push(root);else while(w.nextNode())list.push(w.currentNode);
+  for(const n of list){
+    const t=n.nodeValue;re.lastIndex=0;
+    if(!n.parentNode||/^(SCRIPT|STYLE)$/.test(n.parentNode.nodeName)||!re.test(t))continue;
+    const e=document.createElement('span');e.className='ew';
+    e.innerHTML=t.replace(/[&<>]/g,c=>'&#'+c.charCodeAt(0)+';').replace(re,(m,k)=>I[k]);
+    n.replaceWith(e)}}
+swap(document.body);
+new MutationObserver(ms=>{for(const m of ms){
+  if(m.type==='characterData')swap(m.target);
+  else m.addedNodes.forEach(swap)}}).observe(document.body,{subtree:true,childList:true,characterData:true});
+})();
+  </script>
 </body>
 </html>

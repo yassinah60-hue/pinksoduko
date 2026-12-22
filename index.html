@@ -931,5 +931,161 @@ window.addEventListener('resize',fit);
 })();
 </script>
 <script src="pvp.js"></script>
+  <style>
+#p2{display:grid;gap:8px;text-align:center;margin-top:10px}
+#p2 button,#p2 input{font:800 1rem Nunito,sans-serif;padding:10px;border-radius:12px;border:2px solid var(--line);background:var(--panel);color:var(--ink)}
+.chess{display:grid;grid-template-columns:repeat(8,1fr);direction:ltr}
+#p2 .chess button{aspect-ratio:1;min-width:0;padding:0;border:0;border-radius:0;font-size:min(9vw,2.4rem);background:#fff0f5}
+#p2 .chess .dk{background:#e58ab0}#p2 .chess .wp{color:#fff;text-shadow:0 0 3px #000,0 0 2px #000}#p2 .chess .bp{color:#1d0a14}
+#p2 .chess .on{box-shadow:inset 0 0 0 4px #7b2ff7}
+.dom{display:flex;flex-wrap:wrap;gap:4px;justify-content:center}
+.dom svg{width:56px;height:30px}
+#p2 .dom button{padding:3px}#p2 .dom .on{border-color:var(--accent);border-width:4px}
+</style>
+<script>
+(()=>{
+let room=null,seen='',sel=-1;
+const NAMES={chess:'Chess',dom2:'Dominoes 1v1',dom4:'Dominoes 2v2'};
+$('g-pvp').insertAdjacentHTML('beforeend','<div id="p2"></div>');
+const box=$('p2');
+const esc=s=>String(s).replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';');
+async function call(f,a){const c=await neonLoad();return unwrap(await c.rpc(f,a))}
+let note='';
+async function enter(f,a){
+  if(!me){openAuth('in');return}
+  try{const r=await call(f,a);if(!NAMES[r.game])throw new Error('That code is for another game. Use the box above.');
+    room=r;seen='';sel=-1;note=''}catch(e){note=e.message}
+  draw()}
+async function act(change){
+  try{const r=await call('room_get',{p_code:room.code}),s=structuredClone(r.state);
+    room=r;
+    if(change(s,r.players)!==false&&await call('room_save',{p_code:r.code,p_version:r.version,p_state:s}))room={...r,state:s,version:r.version+1}
+  }catch(e){note=e.message}
+  sel=-1;draw()}
+
+// ---- chess ----
+const W=p=>p===p.toUpperCase();
+function targets(b,i,ep){
+  const p=b[i],t=p.toLowerCase(),w=W(p),r=i>>3,c=i&7,o=[];
+  const add=(y,x)=>{if(y<0||y>7||x<0||x>7)return false;const q=b[y*8+x];if(q&&W(q)===w)return false;o.push(y*8+x);return !q};
+  if(t==='p'){const d=w?-1:1,y=r+d;if(y<0||y>7)return o;
+    if(!b[y*8+c]){o.push(y*8+c);if(r===(w?6:1)&&!b[(r+2*d)*8+c])o.push((r+2*d)*8+c)}
+    for(const x of [c-1,c+1])if(x>=0&&x<8){const j=y*8+x;if((b[j]&&W(b[j])!==w)||j===ep)o.push(j)}}
+  else if(t==='n')[[1,2],[2,1],[-1,2],[-2,1],[1,-2],[2,-1],[-1,-2],[-2,-1]].forEach(([y,x])=>add(r+y,c+x));
+  else{const line=[[1,0],[-1,0],[0,1],[0,-1]],diag=[[1,1],[1,-1],[-1,1],[-1,-1]];
+    const dirs=t==='r'?line:t==='b'?diag:[...line,...diag];
+    for(const [y,x] of dirs)for(let n=1;n<8;n++){if(!add(r+y*n,c+x*n)||t==='k')break}}
+  return o}
+const attacked=(b,sq,w)=>b.some((p,i)=>p&&W(p)===w&&(p.toLowerCase()==='p'
+  ?(sq>>3)===(i>>3)+(w?-1:1)&&Math.abs((sq&7)-(i&7))===1:targets(b,i).includes(sq)));
+const inCheck=(b,w)=>attacked(b,b.indexOf(w?'K':'k'),!w);
+function apply(s,f,t){
+  const b=s.b.slice(),p=b[f],w=W(p),low=p.toLowerCase();
+  if(low==='p'&&t===s.ep)b[t+(w?8:-8)]='';
+  b[t]=p;b[f]='';
+  if(low==='p'&&(t<8||t>55))b[t]=w?'Q':'q';
+  if(low==='k'&&Math.abs(t-f)===2){const from=t>f?t+1:t-2,to=t>f?t-1:t+1;b[to]=b[from];b[from]=''}
+  return b}
+function legal(s,i){
+  const p=s.b[i],w=W(p),o=targets(s.b,i,s.ep).filter(j=>!inCheck(apply(s,i,j),w));
+  if(p.toLowerCase()==='k'&&i===(w?60:4)&&!inCheck(s.b,w)){
+    const b=s.b,free=(...a)=>a.every(j=>!b[j]),safe=(...a)=>a.every(j=>!attacked(b,j,!w)),rook=w?'R':'r';
+    if(s.c.includes(w?'K':'k')&&b[i+3]===rook&&free(i+1,i+2)&&safe(i+1,i+2))o.push(i+2);
+    if(s.c.includes(w?'Q':'q')&&b[i-4]===rook&&free(i-1,i-2,i-3)&&safe(i-1,i-2))o.push(i-2)}
+  return o}
+function chessTap(i){
+  const s=room.state,w=room.players[0]===me.username;
+  if(s.end||room.players[s.turn]!==me.username)return;
+  if(s.b[i]&&W(s.b[i])===w){sel=i;draw();return}
+  if(sel<0||!legal(s,sel).includes(i))return;
+  const f=sel;
+  act(s=>{if(room.players[s.turn]!==me.username)return false;
+    const pawn=s.b[f].toLowerCase()==='p';
+    s.b=apply(s,f,i);s.ep=pawn&&Math.abs(i-f)===16?(i+f)/2:-1;
+    const lose={60:'KQ',63:'K',56:'Q',4:'kq',7:'k',0:'q'};
+    for(const x of (lose[f]||'')+(lose[i]||''))s.c=s.c.replace(x,'');
+    s.turn=1-s.turn;
+    const nw=s.turn===0;
+    if(!s.b.some((p,j)=>p&&W(p)===nw&&legal(s,j).length)){s.end=1;s.win=inCheck(s.b,nw)?me.username:null}})}
+
+// ---- dominoes ----
+const PIP=[[],[[10,10]],[[5,5],[15,15]],[[5,5],[10,10],[15,15]],[[5,5],[15,5],[5,15],[15,15]],[[5,5],[15,5],[10,10],[5,15],[15,15]],[[5,5],[15,5],[5,10],[15,10],[5,15],[15,15]]];
+const tile=([a,b])=>'<svg viewBox="0 0 40 20"><rect x=".5" y=".5" width="39" height="19" rx="3" fill="#fff" stroke="#6b1d43"/><path d="M20 3v14" stroke="#6b1d43"/>'+[a,b].map((v,h)=>PIP[v].map(([x,y])=>'<circle cx="'+(x+h*20)+'" cy="'+y+'" r="2" fill="#6b1d43"/>').join('')).join('')+'</svg>';
+const ends=s=>[s.line[0][0],s.line[s.line.length-1][1]];
+const fits=(s,t)=>!s.line.length||ends(s).some(e=>t.includes(e));
+const pips=h=>h.reduce((n,t)=>n+t[0]+t[1],0);
+const team=(p,i)=>p.length===4?esc(p[i%2])+' & '+esc(p[i%2+2]):esc(p[i]);
+function play(k,side){act((s,p)=>{
+  if(s.end||p[s.turn]!==me.username)return false;
+  const h=s.h[me.username],t=h[k];
+  if(!s.line.length)s.line.push(t);
+  else{const e=ends(s)[side];if(!t.includes(e))return false;
+    const other=t[0]===e?t[1]:t[0];
+    side?s.line.push([e,other]):s.line.unshift([other,e])}
+  h.splice(k,1);s.passes=0;
+  if(!h.length){s.end=1;s.win=s.turn}else s.turn=(s.turn+1)%p.length})}
+function drawOrPass(){act((s,p)=>{
+  if(s.end||p[s.turn]!==me.username)return false;
+  const h=s.h[me.username];
+  if(h.some(t=>fits(s,t)))return false;
+  if(s.yard.length){h.push(s.yard.pop());return}
+  s.passes++;s.turn=(s.turn+1)%p.length;
+  if(s.passes>=p.length){s.end=1;
+    const sc=p.length===4?[0,1].map(x=>pips(s.h[p[x]])+pips(s.h[p[x+2]])):p.map(n=>pips(s.h[n]));
+    s.win=sc[0]===sc[1]?null:sc[0]<sc[1]?0:1}})}
+
+function start(){act((s,p)=>{
+  const need=room.game==='dom4'?4:2;
+  if(p.length!==need){note='Need '+need+' players';return false}
+  note='';for(const k in s)delete s[k];s.on=1;s.turn=0;
+  if(room.game==='chess'){
+    s.b=[...'rnbqkbnr','p','p','p','p','p','p','p','p',...Array(32).fill(''),'P','P','P','P','P','P','P','P',...'RNBQKBNR'];
+    s.c='KQkq';s.ep=-1}
+  else{const all=[];for(let a=0;a<7;a++)for(let b=a;b<7;b++)all.push([a,b]);
+    shuffle(all);s.h={};p.forEach(n=>s.h[n]=all.splice(0,7));s.yard=all;s.line=[];s.passes=0}})}
+
+function draw(){
+  $('pv').hidden=!!room;
+  if(!room){box.innerHTML=Object.entries(NAMES).map(([k,n])=>'<button data-x="'+k+'">Create '+n+'</button>').join('')+'<input id="c2" maxlength="5" placeholder="Chess / dominoes code"><button data-x="join">Join</button><p>'+esc(note)+'</p>';return}
+  const {game:g,players:p,state:s,code}=room,u=me&&me.username,mine=p[s.turn]===u;
+  let h='<h3>'+NAMES[g]+' · code '+code+'</h3><p>'+(g==='dom4'&&p.length===4?team(p,0)+' vs '+team(p,1):p.map(esc).join(', '))+'</p>';
+  if(s.on&&g==='chess'){
+    const flip=p[1]===u,moves=sel>=0?legal(s,sel):[];
+    const G={k:'♚',q:'♛',r:'♜',b:'♝',n:'♞',p:'♟'};
+    h+='<div class="chess">'+s.b.map((_,n)=>{const i=flip?63-n:n,q=s.b[i];
+      return '<button data-s="'+i+'" class="'+(((i>>3)+i)%2?'dk ':'')+(q?(W(q)?'wp':'bp'):'')+(i===sel||moves.includes(i)?' on':'')+'">'+(q?G[q.toLowerCase()]+'\uFE0E':'')+'</button>'}).join('')+'</div>';
+    h+='<p>'+(s.end?(s.win?'Checkmate! '+esc(s.win)+' wins':'Stalemate, a draw'):esc(p[s.turn])+'’s turn'+(inCheck(s.b,s.turn===0)?' (check)':''))+'</p>'}
+  if(s.on&&g!=='chess'){
+    const hand=s.h[u]||[];
+    h+='<p>'+p.map(n=>esc(n)+': '+s.h[n].length).join(' · ')+'</p><div class="dom">'+s.line.map(tile).join('')+'</div><p>'+(s.end?(s.win===null?'Blocked, a draw':team(p,s.win)+' wins!'):esc(p[s.turn])+'’s turn')+'</p><div class="dom">'+hand.map((t,k)=>'<button data-t="'+k+'" class="'+(k===sel?'on':'')+'">'+tile(t)+'</button>').join('')+'</div>';
+    if(!s.end&&mine){
+      if(sel>=0)h+='<div><button data-x="left">Left end</button> <button data-x="right">Right end</button></div>';
+      else if(!hand.some(t=>fits(s,t)))h+='<button data-x="pass">'+(s.yard.length?'Draw a tile':'Pass')+'</button>'}}
+  if(!s.on||s.end)h+=p[0]===u?'<button data-x="start">'+(s.on?'Play again':'Start game')+'</button>':'<p>Waiting for the host…</p>';
+  box.innerHTML=h+'<p>'+esc(note)+'</p><button data-x="leave">Leave room</button>'}
+
+box.onclick=e=>{const el=e.target.closest('button');if(!el)return;const d=el.dataset;
+  if(d.s!==undefined)chessTap(+d.s);
+  else if(d.t!==undefined){
+    const s=room.state,k=+d.t;if(s.end||room.players[s.turn]!==me.username)return;
+    const t=s.h[me.username][k];if(!fits(s,t))return;
+    if(!s.line.length){play(k,1);return}
+    const [l,r]=ends(s);
+    if(t.includes(l)&&t.includes(r)&&l!==r){sel=k;draw()}else play(k,t.includes(r)?1:0)}
+  else if(d.x==='join')enter('room_join',{p_code:$('c2').value.trim()});
+  else if(NAMES[d.x])enter('room_create',{p_game:d.x});
+  else if(d.x==='left'||d.x==='right')play(sel,d.x==='right'?1:0);
+  else if(d.x==='pass')drawOrPass();
+  else if(d.x==='start')start();
+  else if(d.x==='leave'){room=null;note='';draw()}};
+new MutationObserver(()=>{box.hidden=!!$('pv').querySelector('[data-a="leave"]')}).observe($('pv'),{childList:true});
+setInterval(async()=>{
+  if(game!=='pvp'||!room)return;const code=room.code;
+  try{const r=await call('room_get',{p_code:code});
+    if(r&&room&&room.code===code&&String(r.version)!==seen){room=r;seen=String(r.version);sel=-1;draw()}}catch(e){}
+},2000);
+draw();
+})();
+</script>
 </body>
 </html>

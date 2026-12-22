@@ -1485,6 +1485,36 @@ setInterval(async()=>{
       draw()}}catch(e){}
 },2000);
 })();
+;
+// ===== Domino line snakes around the board =====
+(()=>{
+// units: a tile is 2 long and 1 wide; returns centre and rotation of each tile
+function snake(dbl,W){
+  const out=[];let x=0,y=0,dir=1,fresh=false;
+  for(let i=0;i<dbl.length;i++){
+    const flat=dbl[i]&&!fresh,len=flat?1:2,room=dir>0?W-x:x;
+    if(len<=room-1){
+      out.push({x:x+dir*len/2,y,r:flat?90:dir>0?0:180});x+=dir*len;fresh=false}
+    else{ // turn: a tile standing upright, then the next row runs the other way
+      out.push({x:x+dir*.5,y:y+.5,r:90});x+=dir;dir=-dir;y+=2;fresh=true}
+  }
+  return out}
+function lay(){
+  const felt=document.querySelector('#p2 .dom.felt');
+  if(!felt||!felt.clientWidth)return;
+  const tiles=[...felt.querySelectorAll('svg')],inner=felt.clientWidth-32;
+  const u=Math.max(14,Math.min(26,Math.floor(inner/18))),W=Math.floor(inner/u);
+  const pos=snake(tiles.map(t=>t.classList.contains('dbl')),W);
+  const rows=pos.length?Math.max(...pos.map(p=>p.y)):0;
+  const h=Math.max(300,(rows+2)*u+80);
+  felt.style.cssText='display:block;position:relative;height:'+h+'px';
+  const oneRow=rows===0&&pos.length,last=oneRow?pos[pos.length-1].x+1:W;
+  const left=16+(inner-last*u)/2,top=(h-20-rows*u)/2;
+  tiles.forEach((t,i)=>{const p=pos[i];
+    t.style.cssText='position:absolute;margin:0;width:'+2*u+'px;height:'+u+'px;left:'+(left+p.x*u-u)+'px;top:'+(top+p.y*u-u/2)+'px;transform:rotate('+p.r+'deg)'})}
+new MutationObserver(lay).observe($('p2'),{childList:true});
+window.addEventListener('resize',lay);
+})();
 </script>
 </body>
 </html>

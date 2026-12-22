@@ -1087,5 +1087,51 @@ setInterval(async()=>{
 draw();
 })();
 </script>
+  <style>
+#pv .pl,#pv>.sub,#p2 [data-x="chess"],#p2 [data-x="dom2"],#p2 [data-x="dom4"],#p2 [data-x="join"],#c2{display:none!important}
+#lobby{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+#lobby[hidden]{display:none}
+#lobby p{grid-column:1/-1;margin:0;color:var(--soft)}
+#g-pvp #lobby .card2{display:grid;justify-items:center;gap:6px;padding:16px 8px;border-radius:18px;cursor:pointer}
+#lobby .card2:hover{border-color:var(--accent)}
+#lobby svg{width:38px;height:38px;fill:none;stroke:var(--accent);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
+#lobby small{color:var(--soft);pointer-events:none}
+#lobby span{pointer-events:none}
+#g-pvp #lcode{min-width:0;text-transform:uppercase;text-align:center}
+#g-pvp #ljoin{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+</style>
+<script>
+(()=>{
+const list=[
+['chess','Chess','1v1','<path d="M12 2v5M9.5 4.5h5M7 21h10M8 21l1-7c-6-5 1-9 3-4 2-5 9-1 3 4l1 7"/>'],
+['dom2','Dominoes','1v1','<rect x="6" y="2" width="12" height="20" rx="2"/><path d="M6 12h12M10 7h.01M14 17h.01M10 17h.01M14 7h.01"/>'],
+['dom4','Dominoes','2v2','<rect x="2" y="4" width="9" height="16" rx="2"/><rect x="13" y="4" width="9" height="16" rx="2"/><path d="M2 12h9M13 12h9M6.5 8h.01M17.5 16h.01"/>'],
+['bj','Blackjack','2–6 players','<rect x="8" y="3" width="12" height="17" rx="2"/><path d="M5 6 3 7l4 14 8-2M14 8l3 4-3 4-3-4z"/>'],
+['ttt','Tic-tac-toe','1v1','<path d="M9 3v18M15 3v18M3 9h18M3 15h18"/>'],
+['c4','Connect 4','1v1','<rect x="3" y="3" width="18" height="18" rx="3"/><path d="M8 8h.01M12 8h.01M16 8h.01M8 12h.01M12 12h.01M16 12h.01M8 16h.01M12 16h.01M16 16h.01"/>'],
+['race','Wordle race','1v1','<rect x="2" y="9" width="6" height="6" rx="1"/><rect x="9" y="9" width="6" height="6" rx="1"/><rect x="16" y="9" width="6" height="6" rx="1"/>']];
+const lobby=document.createElement('div');lobby.id='lobby';
+lobby.innerHTML='<p>Pick a game to open a room, or join a friend’s code</p>'+list.map(([k,n,m,d])=>'<button class="card2" data-l="'+k+'"><svg viewBox="0 0 24 24">'+d+'</svg><span>'+n+'</span><small>'+m+'</small></button>').join('')+'<input id="lcode" maxlength="5" placeholder="Room code" aria-label="Room code"><button id="ljoin">Join room</button>';
+$('g-pvp').prepend(lobby);
+const press=sel=>{const b=document.querySelector(sel);if(b)b.click()};
+const second=k=>k==='chess'||k==='dom2'||k==='dom4';
+lobby.onclick=async e=>{
+  const b=e.target.closest('button');if(!b)return;
+  const k=b.dataset.l;
+  if(k){press(second(k)?'#p2 [data-x="'+k+'"]':'#pv [data-new="'+k+'"]');return}
+  if(!me){openAuth('in');return}
+  const code=$('lcode').value.trim();if(!code)return;
+  try{const c=await neonLoad(),r=unwrap(await c.rpc('room_join',{p_code:code}));
+    $('pmsg').textContent='';
+    if(second(r.game)){$('c2').value=code;press('#p2 [data-x="join"]')}
+    else{$('pcode').value=code;press('#pv [data-a="join"]')}
+    $('lcode').value=''}
+  catch(err){$('pmsg').textContent=err.message}};
+const sync=()=>{lobby.hidden=$('pv').hidden||!$('pv').querySelector('.pl')};
+for(const id of ['pv','p2'])new MutationObserver(sync).observe($(id),{childList:true,attributes:true});
+new MutationObserver(sync).observe($('pv'),{attributes:true});
+sync();
+})();
+</script>
 </body>
 </html>

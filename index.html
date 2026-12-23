@@ -638,9 +638,21 @@ function neonLoad(){return neonP||(neonP=import('https://esm.sh/@neon/neon-js').
 const unwrap=r=>{if(r&&r.error)throw new Error(r.error.message||'Something went wrong');return r&&typeof r==='object'&&'data' in r?r.data:r};
 function paintAcct(){const b=$('acct');b.textContent=me?'🥝 '+me.username:'Sign in';b.title=me?'Your account and the leaderboard':'Sign in or create an account to earn points';
   $('bout').hidden=!me}
-async function loadMe(){const c=await neonLoad(),s=unwrap(await c.auth.getSession());
-  me=s&&s.user?{email:s.user.email,username:unwrap(await c.rpc('ensure_profile'))}:null;paintAcct()}
-function openAuth(m){setAuthMode(m||authMode);amsg('');$('auth').hidden=false;setTimeout(()=>$(authMode==='reset'?'apass':'aemail').focus(),30)}
+const mem={get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{v==null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch(e){}}};
+async function loadMe(retry){
+  for(let i=0;i<(retry?4:1);i++){
+    try{const c=await neonLoad(),s=unwrap(await c.auth.getSession());
+      if(s&&s.user){me={email:s.user.email,username:unwrap(await c.rpc('ensure_profile'))};mem.set('kiwiEmail',s.user.email);mem.set('kiwiWas','1');paintAcct();return}
+      if(!retry||!mem.get('kiwiWas'))break}   // never signed in here: nothing to wait for
+    catch(e){if(!retry)throw e}
+    await new Promise(r=>setTimeout(r,900*(i+1)))}
+  const lost=!!mem.get('kiwiWas')&&!me;
+  me=null;paintAcct();
+  if(lost&&retry){mem.set('kiwiWas',null);
+    if(window.kiwiToast)kiwiToast('You were signed out<small>Sign in again to keep your points coming</small>')}}
+let lastCheck=Date.now();
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&Date.now()-lastCheck>60000){lastCheck=Date.now();loadMe(true).catch(()=>{})}});
+function openAuth(m){setAuthMode(m||authMode);amsg('');$('auth').hidden=false;if(!$('aemail').value)$('aemail').value=mem.get('kiwiEmail')||'';setTimeout(()=>$(authMode==='reset'?'apass':'aemail').focus(),30)}
 function amsg(t,ok){const e=$('amsg');e.textContent=t;e.classList.toggle('ok',!!ok)}
 function closeAuth(){$('auth').hidden=true}
 function setAuthMode(m){authMode=m;const fr=m==='forgot'||m==='reset';
@@ -675,7 +687,7 @@ $('aform').onsubmit=async e=>{e.preventDefault();const em=$('aemail').value.trim
   catch(err){amsg(err.message||'Something went wrong. Try again.')}
   $('asubmit').disabled=false};
 $('acct').onclick=()=>me?showGame('board'):openAuth('in');
-$('bout').onclick=async()=>{try{const c=await neonLoad();await c.auth.signOut()}catch(e){}me=null;paintAcct();loadBoard()};
+$('bout').onclick=async()=>{try{const c=await neonLoad();await c.auth.signOut()}catch(e){}mem.set('kiwiWas',null);me=null;paintAcct();loadBoard()};
 // sending a win to the database
 let lastWin=null;
 async function award(w){if(!me)return null;
@@ -699,7 +711,7 @@ async function loadBoard(){const list=$('blist'),msg=$('bmsg');list.textContent=
       [['#'+r.rank,'rk'],[r.username+(r.me?' (you)':''),'nm'],[r.total+' pts','pt']].forEach(([t,k])=>{const s=document.createElement('span');s.className=k;s.textContent=t;row.appendChild(s)});list.appendChild(row)})}
   catch(e){msg.textContent=e.message}}
 $('brefresh').onclick=loadBoard;$('bsign').onclick=()=>openAuth('in');
-loadMe().catch(()=>{});
+loadMe(true).catch(()=>{});
 {const q=new URLSearchParams(location.search),t=q.get('token');
   if(t||q.get('error')){history.replaceState(null,'',location.pathname);
     if(t){resetToken=t;openAuth('reset')}else{openAuth('in');amsg('That reset link expired or was already used. Tap “Forgot password?” to get a new one.')}}}
@@ -1953,6 +1965,7 @@ const hash=s=>{let h=5381;for(let i=0;i<s.length;i++)h=(h*33^s.charCodeAt(i))>>>
 // ---------- toast ----------
 document.body.insertAdjacentHTML('beforeend','<div id="ptoast" role="status" aria-live="polite"></div>');
 function toast(html){const t=$('ptoast');t.innerHTML=html;t.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>t.classList.remove('on'),4500)}
+window.kiwiToast=toast;
 function show(r,bot){
   if(!r)return;
   if(r.points>0)toast('<b>+'+r.points+' points</b> · '+(TITLE[r.game]||'PvP')+(bot?' vs bot':'')+'<small>Total '+r.total+(r.rank?' · rank #'+r.rank:'')+'</small>');

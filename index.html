@@ -2189,10 +2189,13 @@ function show(r,bot){
   else if(r.reason==='daily limit reached')toast('Daily limit reached<small>PvP points reset tomorrow</small>')}
 
 // ---------- room API wrapper ----------
-const realLoad=neonLoad;
+const realLoad=neonLoad;let origRpc=null;
 neonLoad=async function(){
   const c=await realLoad();
-  if(src!==c){src=c;wrapped=new Proxy(c,{get(t,k){if(k==='rpc')return rpc;const v=t[k];return typeof v==='function'?v.bind(t):v}})}
+  if(src!==c){src=c;origRpc=c.rpc.bind(c);wrapped=c;
+    // swap only the rpc method; leave every other part of the client (auth etc.) untouched
+    try{c.rpc=rpc}catch(e){}
+    if(c.rpc!==rpc)wrapped=new Proxy(c,{get(t,k){return k==='rpc'?rpc:Reflect.get(t,k,t)}})}
   return wrapped};
 const view=lr=>({code:lr.code,game:lr.game,players:lr.players.slice(),state:clone(lr.state),version:lr.version,created:lr.created});
 async function rpc(fn,a){
@@ -2211,7 +2214,7 @@ async function rpc(fn,a){
       lr.state=n;lr.version++;lr.due=Date.now()+650+rnd(450);
       consider(lr);return {data:true}}
     consider(lr);return {data:view(lr)}}
-  const res=await src.rpc(fn,a);
+  const res=await origRpc(fn,a);
   if((fn==='room_get'||fn==='room_join')&&res&&res.data)consider(res.data);
   return res}
 
@@ -2227,14 +2230,14 @@ function consider(r){
   const lr=LR[r.code];
   if(lr)botClaim(lr,key);else humanClaim(r.code)}
 async function humanClaim(code){
-  try{show(unwrap(await src.rpc('pvp_claim',{p_code:code})),false)}catch(e){}}
+  try{show(unwrap(await origRpc('pvp_claim',{p_code:code})),false)}catch(e){}}
 async function botClaim(lr,key){
   const s=lr.state;let win=false;
   if(lr.game==='bj')win=['wins','Blackjack!'].includes((s.res||{})[me.username]);
   else if(lr.game==='dom2')win=s.champ===0;
   else win=s.win===me.username;
   if(!win)return;
-  try{show(unwrap(await src.rpc('pvp_bot_claim',{p_game:GN[lr.game],p_level:'bot_'+lr.lvl,p_key:key,p_secs:Math.round((Date.now()-lr.t0)/1000)})),true)}catch(e){}}
+  try{show(unwrap(await origRpc('pvp_bot_claim',{p_game:GN[lr.game],p_level:'bot_'+lr.lvl,p_key:key,p_secs:Math.round((Date.now()-lr.t0)/1000)})),true)}catch(e){}}
 
 // ---------- lobby selector ----------
 const lobby=$('lobby');

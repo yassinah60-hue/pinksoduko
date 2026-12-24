@@ -1977,152 +1977,291 @@ const hash=s=>{let h=5381;for(let i=0;i<s.length;i++)h=(h*33^s.charCodeAt(i))>>>
 // Search engines for the Hard bots. Self-contained so the same source can run in a Web Worker.
 function makeEngines(){
   const now=()=>Date.now();
-  // ===================== CHESS =====================
-  const KN=[[1,2],[2,1],[-1,2],[-2,1],[1,-2],[2,-1],[-1,-2],[-2,-1]];
-  const KG=[[1,0],[-1,0],[0,1],[0,-1],[1,1],[1,-1],[-1,1],[-1,-1]];
-  const ORTH=[[1,0],[-1,0],[0,1],[0,-1]],DIAG=[[1,1],[1,-1],[-1,1],[-1,-1]];
-  const VAL={p:100,n:320,b:330,r:500,q:900,k:0};
-  const PST={
-   p:[0,0,0,0,0,0,0,0,50,50,50,50,50,50,50,50,10,10,20,30,30,20,10,10,5,5,10,25,25,10,5,5,0,0,0,20,20,0,0,0,5,-5,-10,0,0,-10,-5,5,5,10,10,-20,-20,10,10,5,0,0,0,0,0,0,0,0],
-   n:[-50,-40,-30,-30,-30,-30,-40,-50,-40,-20,0,0,0,0,-20,-40,-30,0,10,15,15,10,0,-30,-30,5,15,20,20,15,5,-30,-30,0,15,20,20,15,0,-30,-30,5,10,15,15,10,5,-30,-40,-20,0,5,5,0,-20,-40,-50,-40,-30,-30,-30,-30,-40,-50],
-   b:[-20,-10,-10,-10,-10,-10,-10,-20,-10,0,0,0,0,0,0,-10,-10,0,5,10,10,5,0,-10,-10,5,5,10,10,5,5,-10,-10,0,10,10,10,10,0,-10,-10,10,10,10,10,10,10,-10,-10,5,0,0,0,0,5,-10,-20,-10,-10,-10,-10,-10,-10,-20],
-   r:[0,0,0,0,0,0,0,0,5,10,10,10,10,10,10,5,-5,0,0,0,0,0,0,-5,-5,0,0,0,0,0,0,-5,-5,0,0,0,0,0,0,-5,-5,0,0,0,0,0,0,-5,-5,0,0,0,0,0,0,-5,0,0,0,5,5,0,0,0],
-   q:[-20,-10,-10,-5,-5,-10,-10,-20,-10,0,0,0,0,0,0,-10,-10,0,5,5,5,5,0,-10,-5,0,5,5,5,5,0,-5,0,0,5,5,5,5,0,-5,-10,5,5,5,5,5,0,-10,-10,0,5,0,0,0,0,-10,-20,-10,-10,-5,-5,-10,-10,-20],
-   k:[-30,-40,-40,-50,-50,-40,-40,-30,-30,-40,-40,-50,-50,-40,-40,-30,-30,-40,-40,-50,-50,-40,-40,-30,-30,-40,-40,-50,-50,-40,-40,-30,-20,-30,-30,-40,-40,-30,-30,-20,-10,-20,-20,-20,-20,-20,-20,-10,20,20,0,0,0,0,20,20,20,30,10,0,0,10,30,20]};
-  const MATE=100000,LOSE={60:'KQ',63:'K',56:'Q',4:'kq',7:'k',0:'q'};
-  const isW=p=>p<'a';
-  let nodes=0,deadline=0;
-  function attacked(b,sq,byW){
-    const r=sq>>3,c=sq&7,pr=byW?r+1:r-1,pawn=byW?'P':'p';
-    if(pr>=0&&pr<8){if(c>0&&b[pr*8+c-1]===pawn)return true;if(c<7&&b[pr*8+c+1]===pawn)return true}
-    const kn=byW?'N':'n',kg=byW?'K':'k',ro=byW?'R':'r',bi=byW?'B':'b',qu=byW?'Q':'q';
-    for(const [dy,dx] of KN){const y=r+dy,x=c+dx;if(y>=0&&y<8&&x>=0&&x<8&&b[y*8+x]===kn)return true}
-    for(const [dy,dx] of KG){const y=r+dy,x=c+dx;if(y>=0&&y<8&&x>=0&&x<8&&b[y*8+x]===kg)return true}
-    for(const [dy,dx] of ORTH){for(let y=r+dy,x=c+dx;y>=0&&y<8&&x>=0&&x<8;y+=dy,x+=dx){const q=b[y*8+x];if(q){if(q===ro||q===qu)return true;break}}}
-    for(const [dy,dx] of DIAG){for(let y=r+dy,x=c+dx;y>=0&&y<8&&x>=0&&x<8;y+=dy,x+=dx){const q=b[y*8+x];if(q){if(q===bi||q===qu)return true;break}}}
+  // ===================== CHESS (0x88 mailbox, make/unmake, TT, PVS, null move, LMR) =====================
+  const PV=[0,100,320,330,500,900,0];                    // piece values by type 1..6
+  const PSTS={
+   1:[0,0,0,0,0,0,0,0,50,50,50,50,50,50,50,50,10,10,20,30,30,20,10,10,5,5,10,25,25,10,5,5,0,0,0,20,20,0,0,0,5,-5,-10,0,0,-10,-5,5,5,10,10,-20,-20,10,10,5,0,0,0,0,0,0,0,0],
+   2:[-50,-40,-30,-30,-30,-30,-40,-50,-40,-20,0,0,0,0,-20,-40,-30,0,10,15,15,10,0,-30,-30,5,15,20,20,15,5,-30,-30,0,15,20,20,15,0,-30,-30,5,10,15,15,10,5,-30,-40,-20,0,5,5,0,-20,-40,-50,-40,-30,-30,-30,-30,-40,-50],
+   3:[-20,-10,-10,-10,-10,-10,-10,-20,-10,0,0,0,0,0,0,-10,-10,0,5,10,10,5,0,-10,-10,5,5,10,10,5,5,-10,-10,0,10,10,10,10,0,-10,-10,10,10,10,10,10,10,-10,-10,5,0,0,0,0,5,-10,-20,-10,-10,-10,-10,-10,-10,-20],
+   4:[0,0,0,0,0,0,0,0,5,10,10,10,10,10,10,5,-5,0,0,0,0,0,0,-5,-5,0,0,0,0,0,0,-5,-5,0,0,0,0,0,0,-5,-5,0,0,0,0,0,0,-5,-5,0,0,0,0,0,0,-5,0,0,0,5,5,0,0,0],
+   5:[-20,-10,-10,-5,-5,-10,-10,-20,-10,0,0,0,0,0,0,-10,-10,0,5,5,5,5,0,-10,-5,0,5,5,5,5,0,-5,0,0,5,5,5,5,0,-5,-10,5,5,5,5,5,0,-10,-10,0,5,0,0,0,0,-10,-20,-10,-10,-5,-5,-10,-10,-20],
+   6:[-30,-40,-40,-50,-50,-40,-40,-30,-30,-40,-40,-50,-50,-40,-40,-30,-30,-40,-40,-50,-50,-40,-40,-30,-30,-40,-40,-50,-50,-40,-40,-30,-20,-30,-30,-40,-40,-30,-30,-20,-10,-20,-20,-20,-20,-20,-20,-10,20,20,0,0,0,0,20,20,20,30,10,0,0,10,30,20]};
+  const MATE=100000,INF=1e9,F_EP=1,F_CAS=2,F_PRO=4;
+  const KNO=[-33,-31,-18,-14,14,18,31,33],KGO=[-17,-16,-15,-1,1,15,16,17],BDIR=[-17,-15,15,17],RDIR=[-16,-1,1,16];
+  // piece codes: white 1..6 (P N B R Q K), black 9..14; 0 empty
+  const PS=[];for(let p=0;p<16;p++)PS.push(new Int32Array(128));
+  for(let t=1;t<=6;t++)for(let r=0;r<8;r++)for(let c=0;c<8;c++){
+    const sq=r*16+c;PS[t][sq]=PV[t]+PSTS[t][r*8+c];PS[t|8][sq]=-(PV[t]+PSTS[t][(7-r)*8+c])}
+  const CM=new Int32Array(128);CM[116]=3;CM[119]=1;CM[112]=2;CM[4]=12;CM[7]=4;CM[0]=8;
+  // zobrist
+  let seed=0x9e3779b9;const rnd32=()=>{seed^=seed<<13;seed^=seed>>>17;seed^=seed<<5;return seed|0};
+  const ZL=[],ZH=[];for(let p=0;p<16;p++){ZL.push(new Int32Array(128));ZH.push(new Int32Array(128));for(let s=0;s<128;s++){ZL[p][s]=rnd32();ZH[p][s]=rnd32()}}
+  const ZCL=new Int32Array(16),ZCH=new Int32Array(16),ZEL=new Int32Array(8),ZEH=new Int32Array(8);
+  for(let i=0;i<16;i++){ZCL[i]=rnd32();ZCH[i]=rnd32()}for(let i=0;i<8;i++){ZEL[i]=rnd32();ZEH[i]=rnd32()}
+  const ZSL=rnd32(),ZSH=rnd32();
+  // state
+  const B=new Int8Array(128),kpos=[0,0];
+  let side=0,castling=0,ep=-1,score=0,npm=0,hl=0,hh=0,nodes=0,deadline=0;
+  const MAXP=128;
+  const uCap=new Int8Array(MAXP),uCas=new Int8Array(MAXP),uEp=new Int16Array(MAXP),uSc=new Int32Array(MAXP),uNpm=new Int32Array(MAXP),uHl=new Int32Array(MAXP),uHh=new Int32Array(MAXP),uK0=new Int16Array(MAXP),uK1=new Int16Array(MAXP);
+  const MV=[],MS=[];for(let i=0;i<MAXP;i++){MV.push(new Int32Array(256));MS.push(new Int32Array(256))}
+  const HP=new Int32Array(MAXP+8);  // hash path for repetition
+  const KIL=new Int32Array(MAXP*2),HIST=new Int32Array(16*128);
+  // transposition table
+  const TN=1<<19,TM=TN-1;
+  const tHi=new Int32Array(TN),tSc=new Int32Array(TN),tDp=new Int8Array(TN),tFl=new Int8Array(TN),tMv=new Int32Array(TN);
+  let seen=new Set();
+  const rem=sq=>{const p=B[sq];B[sq]=0;score-=PS[p][sq];hl^=ZL[p][sq];hh^=ZH[p][sq];const t=p&7;if(t!==1&&t!==6)npm-=PV[t]};
+  const put=(sq,p)=>{B[sq]=p;score+=PS[p][sq];hl^=ZL[p][sq];hh^=ZH[p][sq];const t=p&7;if(t!==1&&t!==6)npm+=PV[t];if(t===6)kpos[p>>3]=sq};
+  function attacked(sq,by){
+    let q;
+    if(by===0){q=sq+15;if(!(q&0x88)&&B[q]===1)return true;q=sq+17;if(!(q&0x88)&&B[q]===1)return true}
+    else{q=sq-15;if(!(q&0x88)&&B[q]===9)return true;q=sq-17;if(!(q&0x88)&&B[q]===9)return true}
+    const kn=by|2,kg=by|6;
+    for(let i=0;i<8;i++){q=sq+KNO[i];if(!(q&0x88)&&B[q]===kn)return true;q=sq+KGO[i];if(!(q&0x88)&&B[q]===kg)return true}
+    for(let i=0;i<4;i++){const o=BDIR[i];q=sq+o;while(!(q&0x88)){const p=B[q];if(p){if((p&8)===by&&((p&7)===3||(p&7)===5))return true;break}q+=o}}
+    for(let i=0;i<4;i++){const o=RDIR[i];q=sq+o;while(!(q&0x88)){const p=B[q];if(p){if((p&8)===by&&((p&7)===4||(p&7)===5))return true;break}q+=o}}
     return false}
-  function gen(st,w,caps){
-    const b=st.b,out=[];
-    for(let i=0;i<64;i++){const p=b[i];if(!p||isW(p)!==w)continue;
-      const low=p.toLowerCase(),r=i>>3,c=i&7;
-      if(low==='p'){
-        const d=w?-1:1,y=r+d;if(y<0||y>7)continue;
-        for(const x of [c-1,c+1]){if(x<0||x>7)continue;const j=y*8+x,q=b[j];if((q&&isW(q)!==w)||j===st.ep)out.push([i,j])}
-        if(!b[y*8+c]&&(!caps||y===0||y===7)){out.push([i,y*8+c]);
-          if(!caps&&r===(w?6:1)&&!b[(r+2*d)*8+c])out.push([i,(r+2*d)*8+c])}}
-      else if(low==='n'||low==='k'){
-        for(const [dy,dx] of (low==='n'?KN:KG)){const y=r+dy,x=c+dx;if(y<0||y>7||x<0||x>7)continue;
-          const q=b[y*8+x];if(q&&isW(q)===w)continue;if(caps&&!q)continue;out.push([i,y*8+x])}
-        if(low==='k'&&!caps&&i===(w?60:4)&&!attacked(b,i,!w)){
-          const rook=w?'R':'r',free=(...a)=>a.every(j=>!b[j]),safe=(...a)=>a.every(j=>!attacked(b,j,!w));
-          if(st.c.includes(w?'K':'k')&&b[i+3]===rook&&free(i+1,i+2)&&safe(i+1,i+2))out.push([i,i+2]);
-          if(st.c.includes(w?'Q':'q')&&b[i-4]===rook&&free(i-1,i-2,i-3)&&safe(i-1,i-2))out.push([i,i-2])}}
+  function gen(ply,caps){
+    const L=MV[ply];let n=0;const us=side,them=side^8;
+    for(let r=0;r<8;r++)for(let c=0;c<8;c++){
+      const sq=r*16+c,p=B[sq];if(!p||(p&8)!==us)continue;const t=p&7;
+      if(t===1){
+        const dir=us===0?-16:16,sr=us===0?6:1,pr=us===0?0:7;let to=sq+dir;
+        if(!(to&0x88)&&!B[to]){
+          if((to>>4)===pr)L[n++]=sq|(to<<7)|(F_PRO<<14);
+          else if(!caps){L[n++]=sq|(to<<7);if(r===sr&&!B[to+dir])L[n++]=sq|((to+dir)<<7)}}
+        for(let k=-1;k<=1;k+=2){to=sq+dir+k;if(to&0x88)continue;const q=B[to];
+          if(q&&(q&8)===them)L[n++]=sq|(to<<7)|((to>>4)===pr?F_PRO<<14:0);
+          else if(to===ep)L[n++]=sq|(to<<7)|(F_EP<<14)}}
+      else if(t===2||t===6){
+        const O=t===2?KNO:KGO;
+        for(let i=0;i<8;i++){const to=sq+O[i];if(to&0x88)continue;const q=B[to];
+          if(!q){if(!caps)L[n++]=sq|(to<<7)}else if((q&8)===them)L[n++]=sq|(to<<7)}
+        if(t===6&&!caps){
+          if(us===0&&sq===116&&!attacked(116,8)){
+            if((castling&1)&&B[119]===4&&!B[117]&&!B[118]&&!attacked(117,8)&&!attacked(118,8))L[n++]=116|(118<<7)|(F_CAS<<14);
+            if((castling&2)&&B[112]===4&&!B[113]&&!B[114]&&!B[115]&&!attacked(115,8)&&!attacked(114,8))L[n++]=116|(114<<7)|(F_CAS<<14)}
+          else if(us===8&&sq===4&&!attacked(4,0)){
+            if((castling&4)&&B[7]===12&&!B[5]&&!B[6]&&!attacked(5,0)&&!attacked(6,0))L[n++]=4|(6<<7)|(F_CAS<<14);
+            if((castling&8)&&B[0]===12&&!B[1]&&!B[2]&&!B[3]&&!attacked(3,0)&&!attacked(2,0))L[n++]=4|(2<<7)|(F_CAS<<14)}}}
       else{
-        const dirs=low==='r'?ORTH:low==='b'?DIAG:KG;
-        for(const [dy,dx] of dirs)for(let y=r+dy,x=c+dx;y>=0&&y<8&&x>=0&&x<8;y+=dy,x+=dx){
-          const q=b[y*8+x];if(q){if(isW(q)!==w)out.push([i,y*8+x]);break}if(!caps)out.push([i,y*8+x])}}}
-    return out}
-  function make(st,f,t){
-    const b=st.b.slice(),p=b[f],w=isW(p),low=p.toLowerCase();
-    if(low==='p'&&t===st.ep)b[t+(w?8:-8)]='';
-    b[t]=p;b[f]='';
-    if(low==='p'&&(t<8||t>55))b[t]=w?'Q':'q';
-    if(low==='k'&&Math.abs(t-f)===2){const from=t>f?t+1:t-2,to=t>f?t-1:t+1;b[to]=b[from];b[from]=''}
-    let c=st.c;for(const x of (LOSE[f]||'')+(LOSE[t]||''))c=c.replace(x,'');
-    return {b,ep:low==='p'&&Math.abs(t-f)===16?(t+f)/2:-1,c}}
-  const kingSq=(b,w)=>b.indexOf(w?'K':'k');
-  const inChk=(st,w)=>attacked(st.b,kingSq(st.b,w),!w);
-  function legal(st,w,caps){
-    const out=[];
-    for(const m of gen(st,w,caps)){const ns=make(st,m[0],m[1]);
-      if(!attacked(ns.b,kingSq(ns.b,w),!w)){m.push(ns);out.push(m)}}
-    return out}
-  function evalW(st){
-    const b=st.b;let sc=0,mat=0;
-    for(let i=0;i<64;i++){const p=b[i];if(p){const k=p.toLowerCase();if(k!=='p'&&k!=='k')mat+=VAL[k]}}
-    const end=mat<1800;
-    for(let i=0;i<64;i++){const p=b[i];if(!p)continue;
-      const w=isW(p),k=p.toLowerCase(),idx=w?i:((7-(i>>3))*8+(i&7));
-      let v=VAL[k];
-      if(k==='k'&&end){const r=i>>3,c=i&7;v+=-(Math.abs(r-3.5)+Math.abs(c-3.5))*8}
-      else v+=PST[k][idx];
-      sc+=w?v:-v}
-    return sc}
-  const evalSide=(st,w)=>w?evalW(st):-evalW(st);
-  function order(mv,st,pv){
-    for(const m of mv){const v=st.b[m[1]],a=st.b[m[0]];
-      let s=0;if(v)s=10*VAL[v.toLowerCase()]-VAL[a.toLowerCase()]/10+1000;
-      if(a.toLowerCase()==='p'&&(m[1]<8||m[1]>55))s+=900;
-      if(pv&&m[0]===pv[0]&&m[1]===pv[1])s+=1e6;
-      m.s=s}
-    return mv.sort((x,y)=>y.s-x.s)}
-  function qs(st,w,al,be,q){
-    const stand=evalSide(st,w);if(stand>=be)return be;if(stand>al)al=stand;if(q>=6)return al;
-    for(const m of order(legal(st,w,true),st)){const v=-qs(m[2],!w,-be,-al,q+1);if(v>=be)return be;if(v>al)al=v}
+        const bish=t===3||t===5,rook=t===4||t===5;
+        if(bish)for(let i=0;i<4;i++){const o=BDIR[i];let to=sq+o;while(!(to&0x88)){const q=B[to];
+          if(!q){if(!caps)L[n++]=sq|(to<<7)}else{if((q&8)===them)L[n++]=sq|(to<<7);break}to+=o}}
+        if(rook)for(let i=0;i<4;i++){const o=RDIR[i];let to=sq+o;while(!(to&0x88)){const q=B[to];
+          if(!q){if(!caps)L[n++]=sq|(to<<7)}else{if((q&8)===them)L[n++]=sq|(to<<7);break}to+=o}}}}
+    return n}
+  function make(m,ply){
+    const from=m&127,to=(m>>7)&127,fl=m>>14,p=B[from];
+    uCas[ply]=castling;uEp[ply]=ep;uSc[ply]=score;uNpm[ply]=npm;uHl[ply]=hl;uHh[ply]=hh;uK0[ply]=kpos[0];uK1[ply]=kpos[1];
+    let cap=B[to];
+    if(fl&F_EP){const cs=to+((p&8)?-16:16);cap=B[cs];rem(cs)}else if(cap)rem(to);
+    uCap[ply]=cap;
+    rem(from);put(to,(fl&F_PRO)?((p&8)|5):p);
+    if(fl&F_CAS){const rf=to>from?to+1:to-2,rt=to>from?to-1:to+1,r=B[rf];rem(rf);put(rt,r)}
+    // castling rights, ep, side hashes
+    const nc=castling&~CM[from]&~CM[to];
+    if(nc!==castling){hl^=ZCL[castling]^ZCL[nc];hh^=ZCH[castling]^ZCH[nc];castling=nc}
+    if(ep>=0){hl^=ZEL[ep&7];hh^=ZEH[ep&7]}
+    ep=((p&7)===1&&(to-from===32||from-to===32))?(from+to)>>1:-1;
+    if(ep>=0){hl^=ZEL[ep&7];hh^=ZEH[ep&7]}
+    side^=8;hl^=ZSL;hh^=ZSH}
+  function unmake(m,ply){
+    const from=m&127,to=(m>>7)&127,fl=m>>14;
+    side^=8;
+    castling=uCas[ply];ep=uEp[ply];score=uSc[ply];npm=uNpm[ply];hl=uHl[ply];hh=uHh[ply];kpos[0]=uK0[ply];kpos[1]=uK1[ply];
+    const cap=uCap[ply],mp=B[to],p=(fl&F_PRO)?((mp&8)|1):mp;
+    B[from]=p;B[to]=0;
+    if(fl&F_EP){B[to+((p&8)?-16:16)]=cap}else B[to]=cap;
+    if(fl&F_CAS){const rf=to>from?to+1:to-2,rt=to>from?to-1:to+1;B[rf]=B[rt];B[rt]=0}}
+  const ENDK=sq=>{const r=sq>>4,c=sq&7;return -(Math.abs(r-3.5)+Math.abs(c-3.5))*10};
+  function evalStm(){
+    let s=score;
+    if(npm<3600){const t=npm<=1600?1:(3600-npm)/2000;
+      s+=t*((ENDK(kpos[0])-PS[6][kpos[0]])+(-ENDK(kpos[1])-PS[14][kpos[1]]))}
+    return side===0?s+10:-s+10}
+  function order(ply,n,ttm){
+    const L=MV[ply],S=MS[ply],k1=KIL[ply*2],k2=KIL[ply*2+1];
+    for(let i=0;i<n;i++){const m=L[i],to=(m>>7)&127,v=B[to],a=B[m&127];let s;
+      if(m===ttm)s=1e8;
+      else if(v||(m>>14)&F_EP)s=1e6+10*PV[v&7]-(a&7);
+      else if((m>>14)&F_PRO)s=1.5e6;
+      else if(m===k1)s=9e5;else if(m===k2)s=8e5;
+      else s=HIST[(a&15)*128+to];
+      S[i]=s}}
+  function pick(ply,n,i){
+    const L=MV[ply],S=MS[ply];let b=i;
+    for(let j=i+1;j<n;j++)if(S[j]>S[b])b=j;
+    if(b!==i){let t=L[i];L[i]=L[b];L[b]=t;t=S[i];S[i]=S[b];S[b]=t}
+    return L[i]}
+  function qs(al,be,ply){
+    if((++nodes&2047)===0&&now()>deadline)throw 0;
+    const stand=evalStm();if(stand>=be)return be;if(stand>al)al=stand;
+    if(ply>=MAXP-2)return al;
+    const n=gen(ply,true);order(ply,n,0);
+    for(let i=0;i<n;i++){const m=pick(ply,n,i);
+      const to=(m>>7)&127,v=B[to];
+      if(!((m>>14)&F_PRO)&&stand+PV[v&7]+200<al)continue;      // delta pruning
+      make(m,ply);
+      if(attacked(kpos[(side^8)>>3],side)){unmake(m,ply);continue}
+      const sc=-qs(-be,-al,ply+1);unmake(m,ply);
+      if(sc>=be)return be;if(sc>al)al=sc}
     return al}
-  function nega(st,w,d,al,be,ply){
-    if((++nodes&511)===0&&now()>deadline)throw 0;
-    const chk=inChk(st,w);if(chk)d++;
-    if(d<=0)return qs(st,w,al,be,0);
-    const mv=order(legal(st,w,false),st);
-    if(!mv.length)return chk?-MATE+ply:0;
-    let best=-1e9;
-    for(const m of mv){const v=-nega(m[2],!w,d-1,-be,-al,ply+1);if(v>best)best=v;if(v>al)al=v;if(al>=be)break}
+  function search(d,al,be,ply,nullOk){
+    if((++nodes&2047)===0&&now()>deadline)throw 0;
+    const us=side,inChk=attacked(kpos[us>>3],us^8);
+    if(inChk)d++;
+    if(ply>0){
+      if(ply>=MAXP-2)return evalStm();
+      HP[ply]=hl;
+      for(let i=ply-2;i>=0;i-=2)if(HP[i]===hl)return 0;
+      if(seen.has(hl))return 0}
+    if(d<=0)return qs(al,be,ply);
+    const orig=al,ti=hl&TM;let ttm=0;
+    if(tHi[ti]===hh){ttm=tMv[ti];
+      if(tDp[ti]>=d&&ply>0){let s=tSc[ti];if(s>MATE-200)s-=ply;else if(s<-MATE+200)s+=ply;
+        const f=tFl[ti];if(f===0)return s;if(f===1&&s>=be)return s;if(f===2&&s<=al)return s}}
+    if(!inChk&&nullOk&&d>=3&&ply>0&&be<MATE-200&&npm>0){
+      const e=ep;
+      if(e>=0){hl^=ZEL[e&7];hh^=ZEH[e&7]}
+      ep=-1;side^=8;hl^=ZSL;hh^=ZSH;
+      const sc=-search(d-3,-be,-be+1,ply+1,false);
+      side^=8;hl^=ZSL;hh^=ZSH;ep=e;if(e>=0){hl^=ZEL[e&7];hh^=ZEH[e&7]}
+      if(sc>=be)return be}
+    const n=gen(ply,false);order(ply,n,ttm);
+    let best=-INF,bm=0,legal=0;
+    for(let i=0;i<n;i++){const m=pick(ply,n,i);
+      make(m,ply);
+      if(attacked(kpos[us>>3],us^8)){unmake(m,ply);continue}
+      legal++;
+      const quiet=!uCap[ply]&&!((m>>14)&(F_PRO|F_EP));
+      let sc;
+      if(legal===1)sc=-search(d-1,-be,-al,ply+1,true);
+      else{
+        let r=0;if(d>=3&&legal>4&&quiet&&!inChk){r=legal>10?2:1}
+        sc=-search(d-1-r,-al-1,-al,ply+1,true);
+        if(sc>al&&r)sc=-search(d-1,-al-1,-al,ply+1,true);
+        if(sc>al&&sc<be)sc=-search(d-1,-be,-al,ply+1,true)}
+      unmake(m,ply);
+      if(sc>best){best=sc;bm=m}
+      if(sc>al)al=sc;
+      if(al>=be){
+        if(quiet){const k=ply*2;if(KIL[k]!==m){KIL[k+1]=KIL[k];KIL[k]=m}HIST[(B[m&127]&15)*128+((m>>7)&127)]+=d*d}
+        break}}
+    if(!legal)return inChk?-MATE+ply:0;
+    let s=best;if(s>MATE-200)s+=ply;else if(s<-MATE+200)s-=ply;
+    if(tHi[ti]!==hh||tDp[ti]<=d){tHi[ti]=hh;tSc[ti]=s;tDp[ti]=d;tMv[ti]=bm;tFl[ti]=best<=orig?2:best>=be?1:0}
     return best}
+  const toSq=i=>(i>>3)*16+(i&7),fromSq=s=>(s>>4)*8+(s&7);
+  function setup(p){
+    B.fill(0);kpos[0]=kpos[1]=0;score=0;npm=0;hl=0;hh=0;
+    const map={P:1,N:2,B:3,R:4,Q:5,K:6,p:9,n:10,b:11,r:12,q:13,k:14};
+    for(let i=0;i<64;i++){const ch=p.b[i];if(ch)put(toSq(i),map[ch])}
+    side=p.white?0:8;castling=0;for(const ch of p.c)castling|={K:1,Q:2,k:4,q:8}[ch];
+    ep=p.ep>=0?toSq(p.ep):-1;
+    hl=hh=0;
+    for(let s=0;s<128;s++)if(!(s&0x88)&&B[s]){hl^=ZL[B[s]][s];hh^=ZH[B[s]][s]}
+    hl^=ZCL[castling];hh^=ZCH[castling];if(ep>=0){hl^=ZEL[ep&7];hh^=ZEH[ep&7]}
+    if(side){hl^=ZSL;hh^=ZSH}}
+  function rootMoves(){
+    const n=gen(0,false),out=[];
+    for(let i=0;i<n;i++){const m=MV[0][i];make(m,0);const ok=!attacked(kpos[side>>3^1],side);unmake(m,0);if(ok)out.push(m)}
+    return out}
+  let lastCount=99;
   function chessBest(p,ms){
-    const st={b:p.b,ep:p.ep,c:p.c},w=p.white;nodes=0;deadline=now()+ms;
-    let root=legal(st,w,false);if(!root.length)return null;
+    setup(p);nodes=0;
+    const cnt=p.b.filter(Boolean).length;if(cnt>lastCount||cnt===32)seen=new Set();lastCount=cnt;
+    deadline=now()+ms;const t0=now(),soft=t0+ms*0.42;
+    let root=rootMoves();if(!root.length)return null;
+    if(root.length===1)return {f:fromSq(root[0]&127),t:fromSq((root[0]>>7)&127),depth:0,nodes:0};
     for(let i=root.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[root[i],root[j]]=[root[j],root[i]]}
-    let best=[root[0][0],root[0][1]],depth=0;
-    for(let d=1;d<=9;d++){
+    KIL.fill(0);for(let i=0;i<HIST.length;i++)HIST[i]>>=2;
+    let best=root[0],depth=0,bscore=0;
+    for(let d=1;d<=24;d++){
       try{
-        order(root,st,best);let bv=-1e9,bm=null,al=-1e9;
-        for(const m of root){const v=-nega(m[2],!w,d-1,-1e9,-al,1);if(v>bv){bv=v;bm=[m[0],m[1]]}if(v>al)al=v}
-        best=bm;depth=d;
-        if(bv>MATE-100)break}
-      catch(e){break}}
-    return {f:best[0],t:best[1],depth,nodes}}
+        let bv=-INF,bm=0,al=-INF;
+        for(let i=0;i<root.length;i++){const m=root[i];
+          make(m,0);
+          let sc;
+          if(i===0)sc=-search(d-1,-INF,-al,1,true);
+          else{sc=-search(d-1,-al-1,-al,1,true);if(sc>al)sc=-search(d-1,-INF,-al,1,true)}
+          unmake(m,0);
+          if(sc>bv){bv=sc;bm=m}if(sc>al)al=sc}
+        best=bm;bscore=bv;depth=d;
+        root.sort((a,b)=>(a===bm?-1:b===bm?1:0));
+        if(bv>MATE-100||bv<-MATE+100)break}
+      catch(e){break}
+      if(now()>soft)break}
+    // remember the position after our move so we do not shuffle back and forth
+    try{make(best,0);seen.add(hl)}catch(e){}
+    return {f:fromSq(best&127),t:fromSq((best>>7)&127),depth,nodes,score:bscore}}
+  function perft(p,d){
+    setup(p);
+    const go=(d,ply)=>{if(d===0)return 1;const n=gen(ply,false);let c=0;
+      for(let i=0;i<n;i++){const m=MV[ply][i];make(m,ply);
+        if(!attacked(kpos[(side^8)>>3],side))c+=go(d-1,ply+1);unmake(m,ply)}return c};
+    return go(d,0)}
 
-  // ===================== CONNECT 4 =====================
+  // ===================== CONNECT 4 (alpha-beta + transposition table + iterative deepening) =====================
   const D4=[[1,0],[0,1],[1,1],[1,-1]],ORD=[3,2,4,1,5,0,6];
+  const CL=new Int32Array(84),CH=new Int32Array(84);for(let i=0;i<84;i++){CL[i]=rnd32();CH[i]=rnd32()}
+  const CTN=1<<20,CTM=CTN-1,cHi=new Int32Array(CTN),cSc=new Int32Array(CTN),cDp=new Int8Array(CTN),cFl=new Int8Array(CTN),cMv=new Int8Array(CTN);
   function c4Best(p,ms){
-    const b=p.b.map(v=>v===null?-1:v),me=p.bot,op=1-me;let dl=now()+ms,n=0;
-    const drop=x=>{for(let y=5;y>=0;y--)if(b[y*7+x]<0)return y*7+x;return -1};
+    const b=new Int8Array(42),hts=new Int8Array(7),me=p.bot,op=1-me;let n=0,dl=now()+ms,soft=now()+ms*0.45;
+    let l=0,h=0;
+    for(let i=0;i<42;i++){const v=p.b[i];b[i]=v===null?-1:v;if(v!==null){hts[i%7]++;l^=CL[v*42+i];h^=CH[v*42+i]}}
+    const drop=x=>hts[x]<6?(5-hts[x])*7+x:-1;
     const win=i=>{const v=b[i],x0=i%7,y0=i/7|0;
-      return D4.some(([dx,dy])=>{let k=1;for(const d of [1,-1])for(let x=x0+dx*d,y=y0+dy*d;x>=0&&x<7&&y>=0&&y<6&&b[y*7+x]===v;x+=dx*d,y+=dy*d)k++;return k>=4})};
+      for(let k=0;k<4;k++){const dx=D4[k][0],dy=D4[k][1];let c=1;
+        for(let x=x0+dx,y=y0+dy;x>=0&&x<7&&y>=0&&y<6&&b[y*7+x]===v;x+=dx,y+=dy)c++;
+        for(let x=x0-dx,y=y0-dy;x>=0&&x<7&&y>=0&&y<6&&b[y*7+x]===v;x-=dx,y-=dy)c++;
+        if(c>=4)return true}
+      return false};
     const ev=()=>{let sc=0;
       for(let y=0;y<6;y++){const v=b[y*7+3];if(v===me)sc+=4;else if(v===op)sc-=4}
-      for(let y=0;y<6;y++)for(let x=0;x<7;x++)for(const [dx,dy] of D4){
+      for(let y=0;y<6;y++)for(let x=0;x<7;x++)for(let k=0;k<4;k++){const dx=D4[k][0],dy=D4[k][1];
         const ex=x+3*dx,ey=y+3*dy;if(ex<0||ex>6||ey<0||ey>5)continue;
-        let a=0,o=0;for(let k=0;k<4;k++){const v=b[(y+dy*k)*7+x+dx*k];if(v===me)a++;else if(v===op)o++}
+        let a=0,o=0;for(let q=0;q<4;q++){const v=b[(y+dy*q)*7+x+dx*q];if(v===me)a++;else if(v===op)o++}
         if(a&&o)continue;
         if(a===3)sc+=50;else if(a===2)sc+=6;
         if(o===3)sc-=70;else if(o===2)sc-=6}
       return sc};
-    function ab(d,al,be,t){
+    function nm(d,al,be,t){
       if((++n&1023)===0&&now()>dl)throw 0;
-      if(d===0)return ev();
-      let best=t===me?-1e9:1e9,any=false;
-      for(const x of ORD){const i=drop(x);if(i<0)continue;any=true;b[i]=t;
-        const v=win(i)?(t===me?1:-1)*(100000+d):ab(d-1,al,be,1-t);b[i]=-1;
-        if(t===me){if(v>best)best=v;if(v>al)al=v}else{if(v<best)best=v;if(v<be)be=v}
-        if(al>=be)break}
-      return any?best:0}
+      if(d===0){const e=ev();return t===me?e:-e}
+      const ti=l&CTM;let ttm=-1;const orig=al;
+      if(cHi[ti]===h){ttm=cMv[ti];if(cDp[ti]>=d){const s=cSc[ti],f=cFl[ti];
+        if(f===0)return s;if(f===1&&s>=be)return s;if(f===2&&s<=al)return s}}
+      let best=-1e9,bx=-1,any=false;
+      for(let k=-1;k<7;k++){
+        const x=k<0?ttm:ORD[k];if(x<0||(k>=0&&x===ttm))continue;
+        const i=drop(x);if(i<0)continue;any=true;
+        b[i]=t;hts[x]++;l^=CL[t*42+i];h^=CH[t*42+i];
+        const v=win(i)?100000+d:-nm(d-1,-be,-al,1-t);
+        b[i]=-1;hts[x]--;l^=CL[t*42+i];h^=CH[t*42+i];
+        if(v>best){best=v;bx=x}if(v>al)al=v;if(al>=be)break}
+      if(!any)return 0;
+      if(cHi[ti]!==h||cDp[ti]<=d){cHi[ti]=h;cSc[ti]=best;cDp[ti]=d;cMv[ti]=bx;cFl[ti]=best<=orig?2:best>=be?1:0}
+      return best}
     const cols=ORD.filter(x=>drop(x)>=0);
-    let bestX=cols[0],depth=0;
     for(const x of cols){const i=drop(x);b[i]=me;const w=win(i);b[i]=-1;if(w)return {x,depth:0}}
-    for(let d=2;d<=14;d++){
+    if(cols.length===1)return {x:cols[0],depth:0};
+    let bestX=cols[0],depth=0;
+    for(let d=2;d<=42;d++){
       try{
-        let bv=-1e9,bx=null,al=-1e9,ties=[];
+        let bv=-1e9,al=-1e9,ties=[];
         const order=[bestX].concat(cols.filter(x=>x!==bestX));
-        for(const x of order){const i=drop(x);b[i]=me;
-          const v=win(i)?1e6:ab(d-1,al,1e9,op);b[i]=-1;
+        for(const x of order){const i=drop(x);b[i]=me;hts[x]++;l^=CL[me*42+i];h^=CH[me*42+i];
+          const v=win(i)?1e6:-nm(d-1,-1e9,-al,op);
+          b[i]=-1;hts[x]--;l^=CL[me*42+i];h^=CH[me*42+i];
           if(v>bv){bv=v;ties=[x]}else if(v===bv)ties.push(x);
           if(v>al)al=v}
         bestX=ties.includes(bestX)&&d>2?bestX:ties[Math.random()*ties.length|0];depth=d;
         if(bv>=99000||bv<=-99000)break}
-      catch(e){break}}
-    return {x:bestX,depth}}
+      catch(e){break}
+      if(now()>soft)break}
+    return {x:bestX,depth,nodes:n}}
 
   // ===================== DOMINOES (Monte Carlo over hidden tiles) =====================
   function domBest(p,ms){
@@ -2164,8 +2303,7 @@ function makeEngines(){
     let bi=0;for(let i=1;i<cands.length;i++)if(sums[i]/(cnt[i]||1)>sums[bi]/(cnt[bi]||1))bi=i;
     return {k:cands[bi].k,side:cands[bi].side,rounds:round}}
 
-  return {chess:{best:chessBest},c4:{best:c4Best},dom:{best:domBest}}}
-
+  return {chess:{best:chessBest,perft},c4:{best:c4Best},dom:{best:domBest}}}
 let worker=null,workerBad=typeof Worker==='undefined'||typeof Blob==='undefined',seq=0;const pend={};
 const canThink=()=>!workerBad;
 function think(game,payload,ms){
@@ -2211,7 +2349,7 @@ async function rpc(fn,a){
       const o=lr.state,n=clone(a.p_state);
       const live=lr.game==='bj'?(o.phase&&o.phase!=='end'):(o.on&&!o.end);
       if(n.on&&!live){lr.t0=Date.now();lr.next=0}
-      lr.state=n;lr.version++;lr.due=Date.now()+650+rnd(450);
+      lr.state=n;lr.version++;lr.due=Date.now()+(lr.lvl==='hard'&&(lr.game==='chess'||lr.game==='c4'||lr.game==='dom2')?40:650+rnd(450));
       consider(lr);return {data:true}}
     consider(lr);return {data:view(lr)}}
   const res=await origRpc(fn,a);
@@ -2283,7 +2421,7 @@ function sC4(lr,hard){
     if(win4(b,i)){s.end=1;s.win=BOT}else if(b.every(v=>v!==null))s.end=1;else s.turn=0;
     return 750+rnd(300)};
   if(hard&&canThink())
-    return think('c4',{b:b.slice(),bot:1},1100).then(r=>r&&cols.includes(r.x)?()=>commit(r.x):()=>commit(pick(cols)));
+    return think('c4',{b:b.slice(),bot:1},900).then(r=>r&&cols.includes(r.x)?()=>commit(r.x):()=>commit(pick(cols)));
   const wins=v=>cols.find(x=>{const i=dropIdx(b,x);b[i]=v;const r=win4(b,i);b[i]=null;return r});
   let m=wins(1);if(m===undefined&&Math.random()<(hard?1:.75))m=wins(0);
   if(m===undefined)m=pick(cols.concat([3,3,2,4]).filter(x=>cols.includes(x)));
@@ -2306,7 +2444,7 @@ function sChess(lr,hard){
     const caps=mv.filter(([f,t])=>s.b[t]);const [f,t]=caps.length&&Math.random()<.5?pick(caps):pick(mv);return commit(f,t)};
   if(!hard)return quick();
   if(canThink())
-    return think('chess',{b:s.b.slice(),ep:s.ep,c:s.c,white},1600).then(r=>{
+    return think('chess',{b:s.b.slice(),ep:s.ep,c:s.c,white},1100).then(r=>{
       if(!r)return quick;
       return ()=>A.legal(s,r.f).includes(r.t)?commit(r.f,r.t):quick()});
   return quick()}
@@ -2335,7 +2473,7 @@ function sDom(lr,hard){
   const quick=()=>{const sc=t=>(t[0]===t[1]?8:0)+t[0]+t[1];
     const c=hard?cands.reduce((a,x)=>sc(h[x.k])>sc(h[a.k])?x:a):pick(cands);return play(c.k,c.side)};
   if(hard&&cands.length>1&&canThink())
-    return think('dom',{hand:h.map(t=>t.slice()),line:s.line.map(t=>t.slice()),oppN:s.h[p[0]].length,cands},800)
+    return think('dom',{hand:h.map(t=>t.slice()),line:s.line.map(t=>t.slice()),oppN:s.h[p[0]].length,cands},500)
       .then(r=>()=>r&&cands.some(c=>c.k===r.k&&c.side===r.side)?play(r.k,r.side):quick());
   return quick()}
 
@@ -2380,8 +2518,10 @@ setInterval(()=>{
     let d=null;try{d=BRAIN[lr.game](lr,lr.lvl==='hard')}catch(e){console.warn('bot',e)}
     if(d&&typeof d.then==='function'){
       lr.busy=true;const ver=lr.version;
-      d.then(commit=>{lr.busy=false;if(!commit||lr.version!==ver||!LR[lr.code])return;
-        const dd=commit();if(dd!=null){lr.version++;lr.due=Date.now()+dd;consider(lr)}}).catch(()=>{lr.busy=false});
+      const t0=Date.now();
+      d.then(commit=>new Promise(r=>setTimeout(()=>r(commit),Math.max(0,650-(Date.now()-t0))))).then(commit=>{
+        lr.busy=false;if(!commit||lr.version!==ver||!LR[lr.code])return;
+        const dd=commit();if(dd!=null){lr.version++;lr.due=Date.now()+Math.min(dd,500);consider(lr)}}).catch(()=>{lr.busy=false});
       continue}
     if(d!=null){lr.version++;lr.due=now+d;consider(lr)}}
 },400);
